@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+.taste-skill/
+.playwright-cli/
+test-output/
+*.log
+.DS_Store
