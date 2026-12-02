@@ -1,12 +1,27 @@
+<div align="center">
+
 # Photo2Print
 
-[Polski](README.pl.md)
+**Photo in, printable 3D model out. Runs on your own GPU.**
 
-A local app that turns a photo into a watertight 3D model you can print. It is a front end for Tencent's Hunyuan3D that runs on your own NVIDIA GPU: nothing is uploaded anywhere. You drop in a photo, pick a quality, and get STL, GLB and OBJ files plus a 3D preview on a print bed.
+A local front end for Tencent's Hunyuan3D. You drop in one photo (or up to four), pick a quality and get a watertight mesh as STL, GLB and OBJ, with a 3D preview on a print bed. Nothing is uploaded anywhere.
 
-![A finished model in the preview, with stats and downloads](docs/screenshot-result.png)
+![Status: demo engine](https://img.shields.io/badge/status-demo%20engine-0B1016?style=flat-square)
+![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-0B1016?style=flat-square&logo=python&logoColor=DCEFF8)
+![NVIDIA 8 GB+](https://img.shields.io/badge/GPU-NVIDIA%208%20GB%2B-0B1016?style=flat-square&logo=nvidia&logoColor=DCEFF8)
+[![MIT](https://img.shields.io/badge/license-MIT-0B1016?style=flat-square)](LICENSE)
 
-Status: the app, the API, the job queue and the UI are finished and tested with a demo engine that needs no GPU. The real Hunyuan3D engine (`backend/engines/hunyuan.py`) and the installers are not written yet. Until then the app starts in demo mode and says so.
+[**Run the demo**](#run) &nbsp;·&nbsp; [**Settings**](#settings) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Report an issue](https://github.com/0nskal/photo2print/issues)
+
+**English** · [Polski](README.pl.md)
+
+<img src="docs/screenshot-result.png" alt="A finished model in the preview, with stats and downloads" width="880">
+
+</div>
+
+## Status
+
+The app, the API, the job queue and the UI are finished and tested with a demo engine that needs no GPU. The real Hunyuan3D engine (`backend/engines/hunyuan.py`) and the installers are not written yet. Until then the app starts in demo mode and says so in the top bar.
 
 ## What you get
 
@@ -119,6 +134,10 @@ The Hunyuan3D model weights are a separate matter. They come under the Tencent H
 > THIS LICENSE AGREEMENT DOES NOT APPLY IN THE EUROPEAN UNION, UNITED KINGDOM AND SOUTH KOREA AND IS EXPRESSLY LIMITED TO THE TERRITORY, AS DEFINED BELOW.
 
 This repository does not distribute the weights. The installer downloads them from the official Hugging Face repositories, and you are responsible for using them in line with the license that applies to you. Read it before installing.
+
+## Contributing
+
+The repository is public and `main` is protected: changes come as pull requests from a fork. Visible changes need screenshots in the description (before and after for existing things), otherwise write `No UI change`. Title in Conventional Commits, tests green. Details in [CONTRIBUTING.md](CONTRIBUTING.md), rules for AI agents in [AGENTS.md](AGENTS.md).
 
 ## Development
 

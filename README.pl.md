@@ -1,12 +1,27 @@
+<div align="center">
+
 # Photo2Print
 
-[English](README.md)
+**Zdjęcie na wejściu, model 3D do druku na wyjściu. Liczone na Twojej karcie.**
 
-Lokalna aplikacja, która zamienia zdjęcie w szczelny model 3D gotowy do druku. To nakładka na Hunyuan3D od Tencenta, liczona na Twojej karcie NVIDIA: nic nie jest nigdzie wysyłane. Wrzucasz zdjęcie, wybierasz jakość i dostajesz pliki STL, GLB i OBJ oraz podgląd 3D na stole drukarki.
+Lokalna nakładka na Hunyuan3D od Tencenta. Wrzucasz jedno zdjęcie (albo do czterech), wybierasz jakość i dostajesz szczelną siatkę jako STL, GLB i OBJ z podglądem 3D na stole drukarki. Nic nie jest nigdzie wysyłane.
 
-![Gotowy model w podglądzie, ze statystykami i przyciskami pobierania](docs/screenshot-result.png)
+![Stan: silnik demo](https://img.shields.io/badge/stan-silnik%20demo-0B1016?style=flat-square)
+![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-0B1016?style=flat-square&logo=python&logoColor=DCEFF8)
+![NVIDIA 8 GB+](https://img.shields.io/badge/GPU-NVIDIA%208%20GB%2B-0B1016?style=flat-square&logo=nvidia&logoColor=DCEFF8)
+[![MIT](https://img.shields.io/badge/licencja-MIT-0B1016?style=flat-square)](LICENSE)
 
-Stan: aplikacja, API, kolejka zadań i interfejs są skończone i przetestowane z silnikiem demo, który nie potrzebuje GPU. Prawdziwy silnik Hunyuan3D (`backend/engines/hunyuan.py`) i instalatory jeszcze nie powstały. Do tego czasu aplikacja startuje w trybie demo i mówi o tym wprost.
+[**Uruchom demo**](#uruchomienie) &nbsp;·&nbsp; [**Ustawienia**](#ustawienia) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Zgłoś błąd](https://github.com/0nskal/photo2print/issues)
+
+[English](README.md) · **Polski**
+
+<img src="docs/screenshot-result.png" alt="Gotowy model w podglądzie, ze statystykami i przyciskami pobierania" width="880">
+
+</div>
+
+## Stan
+
+Aplikacja, API, kolejka zadań i interfejs są skończone i przetestowane z silnikiem demo, który nie potrzebuje GPU. Prawdziwy silnik Hunyuan3D (`backend/engines/hunyuan.py`) i instalatory jeszcze nie powstały. Do tego czasu aplikacja startuje w trybie demo i pisze o tym na górnym pasku.
 
 ## Co dostajesz
 
@@ -119,6 +134,10 @@ Wagi modelu Hunyuan3D to osobna sprawa. Są na licencji Tencent Hunyuan Communit
 > THIS LICENSE AGREEMENT DOES NOT APPLY IN THE EUROPEAN UNION, UNITED KINGDOM AND SOUTH KOREA AND IS EXPRESSLY LIMITED TO THE TERRITORY, AS DEFINED BELOW.
 
 To repozytorium nie rozprowadza wag. Instalator pobiera je z oficjalnych repozytoriów Hugging Face, a za zgodność użycia z licencją, która Cię dotyczy, odpowiadasz Ty. Przeczytaj ją przed instalacją.
+
+## Współtworzenie
+
+Repozytorium jest publiczne, a `main` chroniony: zmiany przychodzą jako pull requesty z forka. Widoczna zmiana wymaga zrzutów ekranu w opisie (przed i po dla rzeczy, które już były), inaczej napisz `No UI change`. Tytuł w formacie Conventional Commits, testy na zielono. Szczegóły w [CONTRIBUTING.md](CONTRIBUTING.md), zasady dla agentów AI w [AGENTS.md](AGENTS.md).
 
 ## Rozwój
 
