@@ -8,8 +8,10 @@ import os
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.request
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 setup, feed, newer = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), sys.argv[3]
@@ -19,26 +21,44 @@ if MAC:
     exe, stamp = home / "Contents" / "MacOS" / "Unflat", home / "Contents" / "Resources" / "sq.version"
     INSTALL = ["installer", "-pkg", str(setup), "-target", "CurrentUserHomeDirectory"]
     KILL = ["pkill", "-9", "-x", "Unflat"]
-    KEY = ["security", "add-generic-password", "-s", "Unflat", "-a", "claude-api-key", "-w", "not-a-real-key", "-A"]
 else:
     home = Path(os.environ["LOCALAPPDATA"]) / "Unflat"
     exe, stamp = home / "current" / "Unflat.exe", home / "current" / "sq.version"
     INSTALL = [str(setup), "--silent"]
     KILL = ["taskkill", "/f", "/im", "Unflat.exe"]
-    KEY = ["cmdkey", "/generic:Unflat", "/user:claude-api-key", "/pass:not-a-real-key"]
 data = Path(tempfile.mkdtemp())
 env = {**os.environ, "UNFLAT_DATA_DIR": str(data), "UNFLAT_UPDATES": str(feed), "UNFLAT_PORT": "7899", "UNFLAT_DEMO_SECONDS": "1", "UNFLAT_ENGINE": "demo"}
 URL = "http://127.0.0.1:7899"
 
 
-def call(path, body=None, form=None):
+class Claude(BaseHTTPRequestHandler):
+    """Stands in for the Claude API and likes every key."""
+
+    def do_GET(self):
+        body = b'{"id": "claude", "type": "model", "display_name": "Claude", "created_at": "2026-01-01T00:00:00Z"}'
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass
+
+
+api = HTTPServer(("127.0.0.1", 0), Claude)
+threading.Thread(target=api.serve_forever, daemon=True).start()
+env["ANTHROPIC_BASE_URL"] = f"http://127.0.0.1:{api.server_port}"
+
+
+def call(path, body=None, form=None, method=None):
     headers, raw = {}, None
     if form is not None:
         raw = b"".join(f'--x\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode() for k, v in form.items()) + b"--x--\r\n"
         headers["Content-Type"] = "multipart/form-data; boundary=x"
     elif body is not None:
         raw, headers["Content-Type"] = json.dumps(body).encode(), "application/json"
-    with urllib.request.urlopen(urllib.request.Request(URL + path, raw, headers), timeout=60) as r:
+    with urllib.request.urlopen(urllib.request.Request(URL + path, raw, headers, method=method), timeout=60) as r:
         return r.read()
 
 
@@ -64,13 +84,16 @@ if MAC:
     until("the installer opens the app", lambda: urllib.request.urlopen("http://127.0.0.1:7870/api/state", timeout=5).read())
     subprocess.run(["codesign", "--verify", "--deep", "--strict", "--verbose=2", str(home)], check=True)
 subprocess.run(KILL, capture_output=True)
-subprocess.run(KEY, check=True)
 before = stamp.read_text("utf-8")
 assert newer not in before
 
 subprocess.Popen([str(exe), "--no-window"], env=env)
 until("server answers", state)
-until("the key comes from the password store", lambda: state()["own_key"], 20)
+assert json.loads(call("/api/key", {"key": "not-a-real-key"}))["own_key"]
+subprocess.run(KILL, capture_output=True)
+subprocess.Popen([str(exe), "--no-window"], env=env)
+until("the key is still there after a restart", lambda: state()["own_key"], 30)
+call("/api/key", method="DELETE")
 pid = json.loads(call("/api/projects", form={"settings": '{"note": "a duck"}'}))["id"]
 done = until("model is built by the bundled sandbox", lambda: (p := json.loads(call(f"/api/projects/{pid}")))["run"] is None and p, 120)
 assert done["versions"][0]["report"]["dims"][2] > 60

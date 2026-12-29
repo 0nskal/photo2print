@@ -52,6 +52,8 @@ def main() -> None:
     if running():
         return
     sock = socket.socket()
+    if sys.platform != "win32":  # there it would let two programs share the port
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # free right after a restart
     try:
         sock.bind((config.HOST, config.PORT))
     except OSError:
