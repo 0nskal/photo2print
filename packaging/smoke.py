@@ -87,13 +87,12 @@ subprocess.run(KILL, capture_output=True)
 before = stamp.read_text("utf-8")
 assert newer not in before
 
-subprocess.Popen([str(exe), "--no-window"], env=env)
+subprocess.Popen([str(exe), "--no-window"], env={**env, "UNFLAT_UPDATES": str(data)})  # nothing newer there
 until("server answers", state)
 assert json.loads(call("/api/key", {"key": "not-a-real-key"}))["own_key"]
 subprocess.run(KILL, capture_output=True)
 subprocess.Popen([str(exe), "--no-window"], env=env)
 until("the key is still there after a restart", lambda: state()["own_key"], 30)
-call("/api/key", method="DELETE")
 pid = json.loads(call("/api/projects", form={"settings": '{"note": "a duck"}'}))["id"]
 done = until("model is built by the bundled sandbox", lambda: (p := json.loads(call(f"/api/projects/{pid}")))["run"] is None and p, 120)
 assert done["versions"][0]["report"]["dims"][2] > 60
@@ -108,6 +107,9 @@ until("newer version installed", lambda: stamp.exists() and newer in stamp.read_
 until("app is back after the update", lambda: state()["update"] is None)
 assert state()["projects"][0]["id"] == pid
 print("ok: models are still there")
+assert state()["own_key"]
+assert not json.loads(call("/api/key", method="DELETE"))["own_key"]
+print("ok: the key is still there too, and can be removed")
 subprocess.run(KILL, capture_output=True)
 
 subprocess.Popen([str(exe)], env={**env, "UNFLAT_UPDATES": str(data)})
