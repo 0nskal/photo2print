@@ -65,6 +65,7 @@ jobs:
     name: release
     needs: installer
     if: github.event_name == 'push' && needs.installer.outputs.fresh == 'true'
+    timeout-minutes: 25
     runs-on: windows-latest
     permissions:
       contents: write
@@ -79,9 +80,10 @@ jobs:
         shell: bash
         env:
           TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
           V: ${{ needs.installer.outputs.version }}
         run: |
           repo="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
           vpk download github --repoUrl "$repo" --token "$TOKEN" --outputDir out || true # nothing there before the first release
           vpk pack --packId Unflat --packTitle Unflat --packAuthors Unflat --packDir dist/Unflat --mainExe Unflat.exe --icon packaging/unflat.ico --framework webview2 --packVersion "$V" --outputDir out
-          vpk upload github --repoUrl "$repo" --token "$TOKEN" --outputDir out --publish --releaseName "Unflat $V" --tag "v$V" --targetCommitish "$GITHUB_SHA"
+          python packaging/publish.py out "$V" "$GITHUB_SHA"

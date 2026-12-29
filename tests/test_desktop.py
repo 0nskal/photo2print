@@ -55,3 +55,19 @@ def test_update_button_restarts_only_when_there_is_something_new():
 
         time.sleep(0.6)
     assert calls == [1]
+
+
+def test_a_release_holds_only_its_own_version(tmp_path):
+    import importlib.util
+    import json
+    from pathlib import Path
+
+    spec = importlib.util.spec_from_file_location("publish", Path(__file__).parent.parent / "packaging" / "publish.py")
+    publish = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(publish)
+    asset = lambda v, kind: {"Version": v, "Type": kind, "FileName": f"Unflat-{v}-{kind.lower()}.nupkg"}  # noqa: E731
+    (tmp_path / "releases.win.json").write_text(json.dumps({"Assets": [asset("0.3.0", "Full"), asset("0.3.0", "Delta"), asset("0.2.0", "Full")]}))
+    names = ["Unflat-0.3.0-full.nupkg", "Unflat-0.3.0-delta.nupkg", "Unflat-win-Setup.exe", "Unflat-win-Portable.zip"]
+    (tmp_path / "assets.win.json").write_text(json.dumps([{"RelativeFileName": n, "Type": "x"} for n in names]))
+    assert sorted(f.name for f in publish.files(tmp_path, "0.3.0")) == sorted([*names[:3], "releases.win.json"])
+    assert {a["Version"] for a in json.loads((tmp_path / "releases.win.json").read_text())["Assets"]} == {"0.3.0"}
