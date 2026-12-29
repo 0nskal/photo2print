@@ -1,65 +1,47 @@
-// Thin wrapper over the local HTTP API.
-
+// The local HTTP API.
 export class ApiError extends Error {
-  constructor(code, message, extra = {}) {
-    super(message);
-    this.code = code;
-    this.extra = extra;
-  }
+  constructor(code, message) { super(message); this.code = code; }
 }
 
-async function failFrom(res) {
-  let body = null;
-  try { body = await res.json(); } catch { /* not JSON */ }
-  const d = body && body.detail;
-  if (d && typeof d === "object" && !Array.isArray(d)) {
-    const { code, message, ...extra } = d;
-    return new ApiError(code || "http_" + res.status, message || res.statusText, extra);
-  }
-  if (Array.isArray(d)) return new ApiError("bad_request", "Invalid request.");
-  return new ApiError("http_" + res.status, res.statusText);
-}
-
-async function request(url, opts) {
+async function call(url, opts) {
   let res;
-  try {
-    res = await fetch(url, opts);
-  } catch {
-    throw new ApiError("network", "Cannot reach the server.");
-  }
-  if (!res.ok) throw await failFrom(res);
-  return res;
+  try { res = await fetch(url, opts); } catch { throw new ApiError("network", ""); }
+  if (res.ok) return res.json();
+  const body = await res.json().catch(() => ({}));
+  throw new ApiError(body.code || `http_${res.status}`, body.message || res.statusText);
 }
+const post = (url, data, method = "POST") => call(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+const at = (id, rest = "") => `/api/projects/${id}${rest}`;
 
-export async function health() {
-  return (await request("/api/health")).json();
-}
+export const state = () => call("/api/state");
+export const show = (id) => call(at(id));
+export const remove = (id) => call(at(id), { method: "DELETE" });
+export const rename = (id, title) => post(at(id), { title }, "PATCH");
+export const change = (id, data) => post(at(id, "/change"), data);
+export const retry = (id) => post(at(id, "/retry"), {});
+export const tune = (id, version, values) => post(at(id, "/tune"), { version, values });
+export const shape = (id, data) => post(at(id, "/shape"), data);
+export const stress = (id, data) => post(at(id, "/stress"), data);
+export const stop = (id) => post(at(id, "/stop"), {});
+export const photoUrl = (id, i = 0) => at(id, `/photo/${i}`);
+export const draftUrl = (id, name) => at(id, `/draft/${name}?${Date.now()}`);
+export const fileUrl = (id, v, name) => at(id, `/v/${v.n}/${name}?${v.rev}`);
 
-export async function createJob(files, settings) {
+export function create({ photos = [], model = null, settings }) {
   const fd = new FormData();
-  for (const [view, file] of Object.entries(files)) fd.append(view, file, file.name || `${view}.png`);
+  photos.forEach((p) => fd.append("photos", p));
+  if (model) fd.append("model", model);
   fd.append("settings", JSON.stringify(settings));
-  return (await request("/api/jobs", { method: "POST", body: fd })).json();
+  return call("/api/projects", { method: "POST", body: fd });
 }
 
-export async function cancelJob(id) {
-  try { await request(`/api/jobs/${id}/cancel`, { method: "POST" }); } catch { /* already gone */ }
-}
-
-// Calls onEvent for every event and resolves after the terminal one.
-// onLost fires when the stream dies before a terminal event.
-export function watchJob(id, onEvent, onLost) {
-  const es = new EventSource(`/api/jobs/${id}/events`);
-  let ended = false;
+// Calls fn with the whole design each time something changes, until the work is over.
+export function watch(id, fn) {
+  const es = new EventSource(at(id, "/events"));
   es.onmessage = (m) => {
-    const ev = JSON.parse(m.data);
-    if (ev.stage === "done" || ev.stage === "error") { ended = true; es.close(); }
-    onEvent(ev);
+    const p = JSON.parse(m.data);
+    if (!p.run || p.run.state === "error") es.close();
+    fn(p);
   };
-  es.onerror = () => {
-    if (ended) return;
-    // EventSource retries by itself; give up only when it closed for good.
-    if (es.readyState === EventSource.CLOSED) { ended = true; onLost(); }
-  };
-  return () => { ended = true; es.close(); };
+  return () => es.close();
 }

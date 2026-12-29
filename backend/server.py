@@ -1,4 +1,4 @@
-"""``python -m photo2print``: start the server on 127.0.0.1 and open the browser."""
+"""``python -m unflat``: start the server on 127.0.0.1 and open the browser."""
 
 from __future__ import annotations
 
@@ -12,24 +12,25 @@ import webbrowser
 import uvicorn
 
 from . import config
+from .engines import NAMES
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="photo2print", description="Photo to 3D-printable model, locally.")
+    parser = argparse.ArgumentParser(prog="unflat", description="Turns a photo into a 3D model you can print, with Claude.")
+    parser.add_argument("--engine", choices=NAMES, help="how to reach Claude (default: UNFLAT_ENGINE or auto)")
+    parser.add_argument("--demo", action="store_true", help="same as --engine demo")
     parser.add_argument("--no-browser", action="store_true", help="do not open the browser")
-    parser.add_argument("--demo", action="store_true", help="shortcut for P2P_ENGINE=mock")
     args = parser.parse_args()
-    if args.demo:
-        os.environ["P2P_ENGINE"] = "mock"
+    if args.demo or args.engine:
+        os.environ["UNFLAT_ENGINE"] = "demo" if args.demo else args.engine
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-    from .app import create_app  # after the env is set: engine choice reads it
-    from .jobs import purge_data_dir
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    from .app import create_app  # after the environment is set: the engine choice reads it
 
-    purge_data_dir()
     app = create_app()
     url = f"http://{config.HOST}:{config.PORT}/"
-    if not args.no_browser and not os.environ.get("P2P_NO_BROWSER"):
+    if not args.no_browser:
         threading.Thread(target=lambda: (time.sleep(1.0), webbrowser.open(url)), daemon=True).start()
-    print(f"Photo2Print ({app.state.manager.engine.name} engine) at {url}")
+    print(f"Unflat ({app.state.projects.choice.engine.name}) at {url}")
     uvicorn.run(app, host=config.HOST, port=config.PORT, log_level="warning")

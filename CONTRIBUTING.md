@@ -1,6 +1,6 @@
 # Contributing
 
-Photo2Print is a small hobby project. Fixes, a real Hunyuan3D engine, better texts and tests on different GPUs are all welcome. For anything bigger than a fix, open an issue first so we agree on the approach before you write code.
+Unflat is a small hobby project. Fixes, better prompts and modelling functions, better texts and tests on Windows and macOS are all welcome. For anything bigger than a fix, open an issue first so we agree on the approach before you write code.
 
 ## Setup
 
@@ -10,7 +10,7 @@ cd photo2print
 python -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt     # Windows: .venv\Scripts\pip
 .venv/bin/python -m pytest
-python -m photo2print --demo                       # runs without a GPU
+python -m unflat --demo                       # runs without Claude
 ```
 
 The frontend is plain HTML, CSS and ES modules, so there is no build step.
@@ -28,7 +28,7 @@ The first PR from a new contributor waits for the maintainer to approve the work
 
 ### Title
 
-[Conventional Commits](https://www.conventionalcommits.org) in English: `feat: add a retry button`, `fix: keep the seed after a failed job`, `docs: ...`. A check enforces it.
+[Conventional Commits](https://www.conventionalcommits.org) in English: `feat: add a retry button`, `fix: keep the photo after a failed run`, `docs: ...`. A check enforces it.
 
 ### Screenshots
 
@@ -39,10 +39,10 @@ Put the images on the orphan branch `pr-screenshots` (one folder per PR, for exa
 ## Rules for content
 
 - **Two languages.** UI text exists in Polish and English. README stays in `README.md` and `README.pl.md`.
-- **Offline by design.** The server listens on 127.0.0.1, the page loads no external scripts or fonts, photos never leave the machine. A new network call or dependency needs a reason in the PR.
-- **No model weights in the repo.** They are downloaded from the official Hugging Face repositories. Mention the license when you touch that part.
+- **One way out.** Photos and descriptions go to Claude and nowhere else. The server listens on 127.0.0.1 and the page loads no external scripts or fonts. A new network call or dependency needs a reason in the PR.
+- **Generated scripts are untrusted.** They only run through `backend/sandbox.py`. If you allow them something new, add a test that tries to abuse it.
 - **No personal data** in code, issues or screenshots: no real photos of people, no paths with your username.
-- **Engines** only report their stage and the progress inside it. Overall percentage, ETA and mesh post-processing live in `backend/progress.py` and `backend/mesh.py`.
+- **Engines** implement `backend/engines/base.py`. Versions and the queue live in `backend/projects.py`, files in `backend/mesh.py`.
 
 By contributing you agree that your change is licensed under the [MIT license](LICENSE).
 
@@ -50,7 +50,7 @@ By contributing you agree that your change is licensed under the [MIT license](L
 
 # Współtworzenie
 
-Photo2Print to mały projekt hobbystyczny. Poprawki, prawdziwy silnik Hunyuan3D, lepsze teksty i testy na różnych kartach są mile widziane. Przy czymś większym niż poprawka najpierw otwórz issue, żebyśmy ustalili podejście przed pisaniem kodu.
+Unflat to mały projekt hobbystyczny. Poprawki, lepsze prompty i funkcje modelowania, lepsze teksty oraz testy na Windows i macOS są mile widziane. Przy czymś większym niż poprawka najpierw otwórz issue, żebyśmy ustalili podejście przed pisaniem kodu.
 
 ## Przygotowanie
 
@@ -60,7 +60,7 @@ cd photo2print
 python -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt     # Windows: .venv\Scripts\pip
 .venv/bin/python -m pytest
-python -m photo2print --demo                       # działa bez GPU
+python -m unflat --demo                       # działa bez Claude
 ```
 
 Frontend to zwykły HTML, CSS i moduły ES, więc nie ma kroku budowania.
@@ -78,7 +78,7 @@ Pierwszy PR nowej osoby czeka, aż opiekun zatwierdzi uruchomienie workflow. To 
 
 ### Tytuł
 
-[Conventional Commits](https://www.conventionalcommits.org) po angielsku: `feat: add a retry button`, `fix: keep the seed after a failed job`, `docs: ...`. Pilnuje tego automatyczny check.
+[Conventional Commits](https://www.conventionalcommits.org) po angielsku: `feat: add a retry button`, `fix: keep the photo after a failed run`, `docs: ...`. Pilnuje tego automatyczny check.
 
 ### Zrzuty ekranu
 
@@ -89,9 +89,9 @@ Obrazy wrzucaj na osieroconą gałąź `pr-screenshots` (folder na PR, np. `pr-1
 ## Zasady treści
 
 - **Dwa języki.** Teksty interfejsu są po polsku i angielsku. README zostaje w `README.md` i `README.pl.md`.
-- **Offline z założenia.** Serwer słucha na 127.0.0.1, strona nie ładuje zewnętrznych skryptów ani fontów, zdjęcia nie opuszczają komputera. Nowe połączenie sieciowe lub zależność wymaga uzasadnienia w PR.
-- **Żadnych wag modeli w repo.** Pobiera się je z oficjalnych repozytoriów Hugging Face. Przy zmianach w tej części wspomnij o licencji.
+- **Jedna droga na zewnątrz.** Zdjęcia i opisy idą tylko do Claude. Serwer słucha na 127.0.0.1, a strona nie ładuje zewnętrznych skryptów ani fontów. Nowe połączenie sieciowe lub zależność wymaga uzasadnienia w PR.
+- **Wygenerowane skrypty są niezaufane.** Uruchamia je tylko `backend/sandbox.py`. Jeśli pozwalasz im na coś nowego, dodaj test, który próbuje to nadużyć.
 - **Żadnych danych osobistych** w kodzie, zgłoszeniach i zrzutach: bez prawdziwych zdjęć ludzi, bez ścieżek z Twoją nazwą użytkownika.
-- **Silniki** zgłaszają tylko swój etap i postęp w nim. Procent całkowity, ETA i obróbka siatki są w `backend/progress.py` i `backend/mesh.py`.
+- **Silniki** implementują `backend/engines/base.py`. Wersje i kolejka są w `backend/projects.py`, pliki w `backend/mesh.py`.
 
 Wnosząc zmianę, zgadzasz się na [licencję MIT](LICENSE).
