@@ -14,6 +14,9 @@ const post = (url, data, method = "POST") => call(url, { method, headers: { "Con
 const at = (id, rest = "") => `/api/projects/${id}${rest}`;
 
 export const state = () => call("/api/state");
+export const setKey = (key) => post("/api/key", { key });
+export const forgetKey = () => call("/api/key", { method: "DELETE" });
+export const restart = () => post("/api/update", {});
 export const show = (id) => call(at(id));
 export const remove = (id) => call(at(id), { method: "DELETE" });
 export const rename = (id, title) => post(at(id), { title }, "PATCH");

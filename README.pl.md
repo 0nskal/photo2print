@@ -10,7 +10,7 @@ Lokalna aplikacja w przeglądarce, w której modeluje Claude Opus 5.6. Wrzucasz 
 ![Silnik: Claude Opus 5.6](https://img.shields.io/badge/silnik-Claude%20Opus%205.6-d8341a?style=flat-square)
 [![MIT](https://img.shields.io/badge/licencja-MIT-14171a?style=flat-square)](LICENSE)
 
-[**Instalacja**](#instalacja) &nbsp;·&nbsp; [**Podłącz Claude**](#podłącz-claude) &nbsp;·&nbsp; [Co potrafi](#co-potrafi) &nbsp;·&nbsp; [Zgłoś błąd](https://github.com/0nskal/photo2print/issues)
+[**Instalacja**](#instalacja) &nbsp;·&nbsp; [**Podłącz Claude**](#podłącz-claude) &nbsp;·&nbsp; [Co potrafi](#co-potrafi) &nbsp;·&nbsp; [Zgłoś błąd](https://github.com/0nskal/unflat/issues)
 
 [English](README.md) · **Polski**
 
@@ -56,8 +56,8 @@ Ten wieszak powstał z jednego zdania w 37 sekund. Interfejs jest po polsku i an
 Potrzebujesz Pythona 3.10 lub nowszego. Windows, macOS albo Linux.
 
 ```
-git clone https://github.com/0nskal/photo2print
-cd photo2print
+git clone https://github.com/0nskal/unflat
+cd unflat
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt        # Windows: .venv\Scripts\pip
 .venv/bin/python -m unflat --demo                # Windows: .venv\Scripts\python

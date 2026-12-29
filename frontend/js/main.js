@@ -4,6 +4,7 @@ import { startForm, renderShelf, relabelForm } from "./start.js";
 import { t, has, num, clock, setLang, detectLang, getLang } from "./i18n.js";
 import { el, $, icon } from "./dom.js";
 import { renderPane, leavePane } from "./panes.js";
+import { renderAccount, startAccount } from "./account.js";
 import { setTool, renderTool, currentTool } from "./tools.js";
 
 export const app = {
@@ -35,6 +36,7 @@ async function refreshShelf() {
   try { app.state = await api.state(); } catch { return; }
   renderShelf(app.state.projects, { open: (id) => open(id), remove: async (id) => { await api.remove(id); refreshShelf(); } });
   relabelForm(app.state);
+  renderAccount();
 }
 
 async function showExample(first) {
@@ -221,7 +223,7 @@ async function language(next) {
   h1.setAttribute("aria-label", t("start.h1"));
   h1.className = "words";
   h1.replaceChildren(...t("start.h1").split(" ").flatMap((w, i) => [el("span", { text: w, "aria-hidden": "true", style: `--n:${i}` }), " "]));
-  if (app.state) relabelForm(app.state);
+  if (app.state) { relabelForm(app.state); renderAccount(); }
   if (app.project) { render(); renderPane(); renderTool(); } else if (app.state) refreshShelf();
 }
 
@@ -229,6 +231,7 @@ async function boot() {
   await language(detectLang());
   try { app.stage = new Stage($("stage")); } catch { $("no-gl").hidden = false; }
   startForm({ created: (p) => { enter(p); } });
+  startAccount();
   $("home").onclick = () => goHome();
   document.querySelectorAll("[data-lang]").forEach((b) => { b.onclick = () => language(b.dataset.lang); });
   document.querySelectorAll("#tabs button").forEach((b) => { b.onclick = () => setTab(b.dataset.tab); });

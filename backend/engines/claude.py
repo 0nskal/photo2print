@@ -20,7 +20,7 @@ import threading
 import time
 from typing import Callable
 
-from .. import sandbox
+from .. import keys, sandbox
 from . import prompt
 from .base import Cancelled, EngineError, Report, Result, Settings, Task
 
@@ -43,7 +43,7 @@ class ApiChat:
         import anthropic
 
         self._errors = anthropic
-        self._client = anthropic.Anthropic()
+        self._client = anthropic.Anthropic(api_key=keys.stored())  # None: from the environment
         self._system, self._effort, self._cancelled = system, effort, cancelled
         self._messages: list[dict] = []
         self.usage = {"input": 0, "output": 0}
@@ -97,6 +97,21 @@ class ApiChat:
         self._client.close()
 
 
+def try_key(key: str) -> None:
+    """Costs nothing: asks the API about the model. EngineError when the key is no good."""
+    import anthropic
+
+    try:
+        with anthropic.Anthropic(api_key=key, max_retries=1, timeout=20) as client:
+            client.models.retrieve(MODEL)
+    except (anthropic.AuthenticationError, anthropic.PermissionDeniedError):
+        raise EngineError("The Claude API did not accept the key.", "auth") from None
+    except anthropic.APIConnectionError:
+        raise EngineError("No connection to the Claude API.", "offline") from None
+    except anthropic.APIStatusError as exc:
+        raise EngineError(str(exc.message), "claude_error") from None
+
+
 class CodeChat:
     def __init__(self, system: str, effort: str, cancelled: Callable[[], bool]):
         self._cancelled = cancelled
@@ -109,7 +124,7 @@ class CodeChat:
                 "--tools", "", "--setting-sources", "", "--strict-mcp-config", "--disable-slash-commands",
                 "--no-session-persistence", "--system-prompt", system,
             ],
-            cwd=self._cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8",
+            cwd=self._cwd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8", creationflags=sandbox.NO_WINDOW,
         )  # fmt: skip
         self._lines: queue.Queue[str | None] = queue.Queue()
         threading.Thread(target=self._read, daemon=True).start()

@@ -13,6 +13,7 @@ import os
 import shutil
 from dataclasses import dataclass
 
+from .. import keys
 from .base import Engine
 from .claude import ClaudeEngine
 from .demo import DemoEngine
@@ -32,6 +33,8 @@ def _has_api_credentials() -> bool:
     """The SDK also reads sign-ins made with ``ant auth login``."""
     import anthropic
 
+    if keys.stored():
+        return True
     try:
         client = anthropic.Anthropic()
     except anthropic.AnthropicError:

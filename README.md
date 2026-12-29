@@ -10,7 +10,7 @@ A local web app that lets Claude Opus 5.6 do the modelling. Drop in a photo, a s
 ![Engine: Claude Opus 5.6](https://img.shields.io/badge/engine-Claude%20Opus%205.6-d8341a?style=flat-square)
 [![MIT](https://img.shields.io/badge/license-MIT-14171a?style=flat-square)](LICENSE)
 
-[**Install**](#install) &nbsp;·&nbsp; [**Connect Claude**](#connect-claude) &nbsp;·&nbsp; [What it can do](#what-it-can-do) &nbsp;·&nbsp; [Report an issue](https://github.com/0nskal/photo2print/issues)
+[**Install**](#install) &nbsp;·&nbsp; [**Connect Claude**](#connect-claude) &nbsp;·&nbsp; [What it can do](#what-it-can-do) &nbsp;·&nbsp; [Report an issue](https://github.com/0nskal/unflat/issues)
 
 **English** · [Polski](README.pl.md)
 
@@ -56,8 +56,8 @@ The hook above was made from one sentence in 37 seconds. The interface is in Pol
 You need Python 3.10 or newer. Windows, macOS or Linux.
 
 ```
-git clone https://github.com/0nskal/photo2print
-cd photo2print
+git clone https://github.com/0nskal/unflat
+cd unflat
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt        # Windows: .venv\Scripts\pip
 .venv/bin/python -m unflat --demo                # Windows: .venv\Scripts\python

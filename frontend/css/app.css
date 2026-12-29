@@ -216,6 +216,15 @@ input[type=range]::-moz-range-thumb { width: 15px; height: 15px; border-radius: 
 .scale { height: 8px; border-radius: 4px; background: linear-gradient(90deg, #e9edf0, #f7d9a8 25%, #ee8a4a 60%, #b3170b); margin: 12px 0 4px; }
 .scale + div { display: flex; justify-content: space-between; font-size: 13px; color: var(--soft); }
 
+/* ---------- connecting Claude ---------- */
+dialog { width: min(460px, calc(100vw - 32px)); border: 0; border-radius: 14px; padding: 26px; color: var(--ink); background: var(--panel); box-shadow: 0 24px 70px rgb(20 23 26 / .3); opacity: 0; transform: translateY(10px) scale(.98); transition: opacity 200ms var(--out), transform 200ms var(--out), display 200ms allow-discrete, overlay 200ms allow-discrete; }
+dialog[open] { opacity: 1; transform: none; }
+@starting-style { dialog[open] { opacity: 0; transform: translateY(10px) scale(.98); } }
+dialog::backdrop { background: rgb(20 23 26 / .45); }
+dialog form { display: grid; gap: 16px; }
+dialog h2 { font-size: 24px; font-weight: 750; letter-spacing: -.02em; }
+dialog a { color: inherit; font-weight: 600; text-underline-offset: 3px; }
+
 /* ---------- motion: things that arrive while you wait ---------- */
 .words span { display: inline-block; transition: opacity 620ms var(--out), filter 620ms var(--out), transform 620ms var(--out); transition-delay: calc(var(--n) * 55ms); }
 @starting-style { .words span { opacity: 0; filter: blur(9px); transform: translateY(.2em); } }

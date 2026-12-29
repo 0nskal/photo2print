@@ -14,6 +14,7 @@ import numpy as np
 
 RUNNER = Path(__file__).with_name("runner.py")
 TIMEOUT_S = 120
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)  # Windows would flash a console
 
 
 @dataclass
@@ -43,9 +44,11 @@ def build(source: str, out: Path, cancelled=lambda: False, imported: Path | None
     script.write_text(source, "utf-8")
     # nothing from our environment (API keys above all) reaches the script
     env = {k: os.environ[k] for k in ("SYSTEMROOT", "TEMP", "TMP", "LD_LIBRARY_PATH") if k in os.environ}
+    # the installed app has no Python next to it, so it starts itself, see unflat/desktop.py
+    python = [sys.executable, "--sandbox"] if getattr(sys, "frozen", False) else [sys.executable, "-I", str(RUNNER)]
     proc = subprocess.Popen(
-        [sys.executable, "-I", str(RUNNER), str(script), str(out), *([str(imported)] if imported else [])],
-        cwd=out, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        [*python, str(script), str(out), *([str(imported)] if imported else [])],
+        cwd=out, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=NO_WINDOW,
     )  # fmt: skip
     deadline = time.monotonic() + TIMEOUT_S
     while proc.poll() is None:

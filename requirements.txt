@@ -12,3 +12,5 @@ trimesh>=4.0
 # trimesh needs these two to read 3MF files
 lxml>=5
 networkx>=3
+# keeps the API key in the system password store
+keyring>=25
