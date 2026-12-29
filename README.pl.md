@@ -1,149 +1,138 @@
 <div align="center">
 
-# Photo2Print
+# Unflat
 
-**Zdjęcie na wejściu, model 3D do druku na wyjściu. Liczone na Twojej karcie.**
+**Ze zdjęcia robi model 3D, który możesz wydrukować.**
 
-Lokalna nakładka na Hunyuan3D od Tencenta. Wrzucasz jedno zdjęcie (albo do czterech), wybierasz jakość i dostajesz szczelną siatkę jako STL, GLB i OBJ z podglądem 3D na stole drukarki. Nic nie jest nigdzie wysyłane.
+Lokalna aplikacja w przeglądarce, w której modeluje Claude Opus 5.6. Wrzucasz zdjęcie, szkic albo zdanie i dostajesz szczelny, kolorowy plik 3MF z suwakami do wymiarów. Karta graficzna nie jest potrzebna.
 
-![Stan: silnik demo](https://img.shields.io/badge/stan-silnik%20demo-0B1016?style=flat-square)
-![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-0B1016?style=flat-square&logo=python&logoColor=DCEFF8)
-![NVIDIA 8 GB+](https://img.shields.io/badge/GPU-NVIDIA%208%20GB%2B-0B1016?style=flat-square&logo=nvidia&logoColor=DCEFF8)
-[![MIT](https://img.shields.io/badge/licencja-MIT-0B1016?style=flat-square)](LICENSE)
+![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-14171a?style=flat-square&logo=python&logoColor=white)
+![Silnik: Claude Opus 5.6](https://img.shields.io/badge/silnik-Claude%20Opus%205.6-d8341a?style=flat-square)
+[![MIT](https://img.shields.io/badge/licencja-MIT-14171a?style=flat-square)](LICENSE)
 
-[**Uruchom demo**](#uruchomienie) &nbsp;·&nbsp; [**Ustawienia**](#ustawienia) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Zgłoś błąd](https://github.com/0nskal/photo2print/issues)
+[**Instalacja**](#instalacja) &nbsp;·&nbsp; [**Podłącz Claude**](#podłącz-claude) &nbsp;·&nbsp; [Co potrafi](#co-potrafi) &nbsp;·&nbsp; [Zgłoś błąd](https://github.com/0nskal/photo2print/issues)
 
 [English](README.md) · **Polski**
 
-<img src="docs/screenshot-result.png" alt="Gotowy model w podglądzie, ze statystykami i przyciskami pobierania" width="880">
+<img src="docs/app-pl.png" alt="Gumowa kaczka zrobiona ze zdjęcia, z pinezką na głowie i prośbą o zmianę w tym miejscu" width="880">
 
 </div>
 
-## Stan
+Wcześniej projekt nazywał się Photo2Print i opierał się na Hunyuan3D, które wymaga mocnej karty NVIDIA.
 
-Aplikacja, API, kolejka zadań i interfejs są skończone i przetestowane z silnikiem demo, który nie potrzebuje GPU. Prawdziwy silnik Hunyuan3D (`backend/engines/hunyuan.py`) i instalatory jeszcze nie powstały. Do tego czasu aplikacja startuje w trybie demo i pisze o tym na górnym pasku.
+## Jak to działa
 
-## Co dostajesz
+1. Claude ogląda zdjęcie i pisze krótki skrypt modelujący (Python).
+2. Aplikacja uruchamia skrypt w piaskownicy na Twoim komputerze i dostaje gotową bryłę.
+3. Rysuje model z tego samego kąta co zdjęcie i odsyła obrazek. Claude porównuje oba i poprawia skrypt, do dwóch razy w jakości Zwykłej i do czterech w Wysokiej.
 
-- **Jedno zdjęcie** (Hunyuan3D-2.1) albo **kilka zdjęć** (Hunyuan3D-2mv: przód wymagany, tył, lewy i prawy bok opcjonalne).
-- Sam kształt, bez tekstury. Siatka jest szczelna, więc slicer przyjmie ją bez naprawiania.
-- STL (Z do góry, model leży na stole), GLB i OBJ.
-- Postęp na żywo: procent całości, bieżący etap i szacowany czas, plus anulowanie. Zadania ustawiają się w kolejce, jedno liczy się naraz.
-- Podgląd 3D z obracaniem, widokami z przodu, z boku i z góry oraz przełącznikiem wypełnienie/siatka.
-- Interfejs po polsku i angielsku (według języka przeglądarki).
-- Działa offline. Serwer słucha tylko na 127.0.0.1.
+Wynikiem jest skrypt, więc wymiary da się zmieniać także po skończeniu modelu.
 
-![Generowanie: procenty, etapy i warstwy wznoszące się w podglądzie](docs/screenshot-progress.png)
+![Dwa zdjęcia i modele, które z nich powstały](docs/examples.png)
 
-## Wymagania
+Każdy z tych modeli wyszedł z jednego przebiegu w jakości Zwykłej, w 90 i 143 sekundy.
 
-Tryb demo (bez AI, żeby wypróbować aplikację): Python 3.10 lub nowszy, dowolny system.
+## Co potrafi
 
-Prawdziwe generowanie (gdy powstanie silnik):
+| | |
+|---|---|
+| **Początek** | do 4 zdjęć, szkic, sam opis albo własny plik STL, 3MF lub OBJ |
+| **Zmiany w rozmowie** | klikasz miejsce na modelu i piszesz, co ma się tam zmienić |
+| **Wymiary** | suwaki i dokładne wartości, model przelicza się na Twoim komputerze w kilka sekund, bez pytania Claude |
+| **Ręcznie** | wycięcie lub dodanie walca, kostki albo kuli tam, gdzie klikniesz |
+| **Oglądanie** | pomiar między dwoma punktami, przekrój, rozsunięcie części |
+| **Próba** | fizyka: ciągnij, pchnij i upuść model, zawiasy działają; kąt, przy którym się przewróci |
+| **Wytrzymałość** | obciążasz wybrane miejsce i widzisz, ile model utrzyma z PLA, PETG lub ABS, gdzie jest najsłabszy i jak się ugnie |
+| **Druk** | 12 drukarek z wymiarami stołu, elementy ułożone na stole, kroki druku i montażu, lista śrub i innych rzeczy |
+| **Pliki** | 3MF z kolorami, STL, OBJ i sam skrypt |
+| **Historia** | każda wersja zostaje, do dowolnej możesz wrócić i pracować dalej od niej |
 
-- Windows albo Linux
-- karta NVIDIA z co najmniej 8 GB VRAM
-- około 20 GB wolnego miejsca na modele
-- Python 3.10
+![Wytrzymałość: wieszak na słuchawki pod obciążeniem 2 kg, kolory pokazują, jak mocno pracuje każde miejsce](docs/strength.png)
+
+Ten wieszak powstał z jednego zdania w 37 sekund. Interfejs jest po polsku i angielsku.
 
 ## Instalacja
 
-Instalator jest w przygotowaniu. Poniżej plan, tych komend jeszcze nie ma:
-
-```
-git clone https://github.com/0nskal/photo2print
-cd photo2print
-.\install.ps1        # Windows
-./install.sh         # Linux
-```
-
-Utworzy środowisko wirtualne, doinstaluje zależności i pobierze modele z oficjalnych repozytoriów Hugging Face.
-
-Żeby uruchomić demo już teraz:
+Potrzebujesz Pythona 3.10 lub nowszego. Windows, macOS albo Linux.
 
 ```
 git clone https://github.com/0nskal/photo2print
 cd photo2print
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt        # Windows: .venv\Scripts\pip
+.venv/bin/python -m unflat --demo                # Windows: .venv\Scripts\python
 ```
 
-## Uruchomienie
+Demo otwiera się pod http://127.0.0.1:7870/ i odtwarza jeden nagrany przebieg, zawsze tę samą kaczkę. Suwaki, narzędzia, fizyka, wytrzymałość i pobieranie działają w nim normalnie. Tylko zmiany w rozmowie wymagają Claude.
+
+## Podłącz Claude
+
+**Kluczem API.** Utwórz go w [Claude Console](https://platform.claude.com/), a potem:
 
 ```
-python -m photo2print            # otwiera http://127.0.0.1:7870/
-python -m photo2print --demo     # wymusza silnik demo
-python -m photo2print --no-browser
+export ANTHROPIC_API_KEY=...          # Windows PowerShell: $env:ANTHROPIC_API_KEY="..."
+.venv/bin/python -m unflat
 ```
 
-Zmienne środowiskowe:
+Płacisz za zużyte tokeny. Dwa modele powyżej zużyły 27 i 40 tysięcy tokenów wejściowych oraz 8 i 15 tysięcy wyjściowych.
 
-| Zmienna | Znaczenie |
-|---|---|
-| `P2P_ENGINE` | `hunyuan` (domyślnie, a gdy go brak, spada na demo i pokazuje komunikat w interfejsie) albo `mock` |
-| `P2P_PORT` | port, domyślnie 7870 |
-| `P2P_MOCK_SECONDS` | ile trwa zadanie demo przy 50 krokach, domyślnie 15 |
-| `P2P_DATA_DIR` | gdzie leżą gotowe wyniki, domyślnie folder tymczasowy (zostaje ostatnie 20) |
+**Przez Claude Code.** Jeśli masz na swoim komputerze zainstalowane i zalogowane polecenie `claude`, `python -m unflat --engine claude-code` skorzysta z niego, a praca liczy się do limitów Twojego planu. To sposób na własny użytek, na własnym komputerze. Aplikacja nigdy nie wybiera go sama.
 
-### Tryb demo
+## Prywatność
 
-Silnik demo ignoruje Twoje zdjęcie. Buduje małą figurkę robota z pola odległości (signed distance field), a etapy rozkłada w czasie jak prawdziwy silnik, więc możesz obejrzeć cały przepływ: wrzucenie zdjęcia, kolejkę, postęp, podgląd 3D, pobieranie, anulowanie i błędy. Seed zmienia pozę, a ten sam seed daje tę samą figurkę. Interfejs oznacza tryb demo na górnym pasku i w banerze.
+Zdjęcia, opisy i podglądy modelu trafiają do Anthropic, bo tam działa Claude. Przy Opusie 5.6 Anthropic trzyma te dane przez 30 dni. Reszta zostaje na Twoim komputerze: modele leżą w `~/.unflat`, serwer słucha tylko na 127.0.0.1, a strona niczego nie ładuje z internetu.
+
+## Warto wiedzieć
+
+- Claude zgaduje to, czego nie widać na zdjęciu. Dodaj inne ujęcie albo napisz, co jest z drugiej strony.
+- Zdjęcie nie ma skali. Jeśli model ma do czegoś pasować, podaj najdłuższy bok albo wymiar, który się liczy.
+- Najlepiej wychodzą kształty gładkie, proste i techniczne. Nie licz na podobieństwo twarzy ani na futro.
+- Wytrzymałość to tylko szacunek dla pełnego wypełnienia. Belka testowa wyszła około 20% poniżej naprężenia z podręcznika. Rzeczy, od których zależy bezpieczeństwo, sprawdź naprawdę.
+- Nie ma eksportu STEP, bo modele są siatkami.
 
 ## Ustawienia
 
-Te same opisy są w aplikacji, przy każdej kontrolce.
+| Zmienna | Znaczenie |
+|---|---|
+| `UNFLAT_ENGINE` | `auto` (domyślnie: API, jeśli jest klucz, inaczej demo), `api`, `claude-code` albo `demo` |
+| `UNFLAT_PORT` | port, domyślnie 7870 |
+| `UNFLAT_DATA_DIR` | gdzie leżą modele, domyślnie `~/.unflat` |
+| `UNFLAT_HOSTS` | dodatkowe nazwy hosta, pod którymi wolno otworzyć stronę, po przecinku, np. za prywatnym proxy. Aplikacja nie ma logowania, więc nie wystawiaj jej do internetu |
+| `UNFLAT_MODEL` | inny model Claude |
 
-| Ustawienie | Domyślnie | Co robi |
-|---|---|---|
-| Usuń tło | włączone | Wycina tło ze zdjęcia, żeby model nie odtwarzał ściany za przedmiotem. Wyłącz tylko wtedy, gdy zdjęcie ma już przezroczyste tło (PNG). |
-| Liczba kroków | 50 (10 do 100) | Ile razy model poprawia kształt. Powyżej około 50 prawie nic to nie zmienia, a czas rośnie. Poniżej 30 kształt bywa mętny. |
-| Wierność zdjęciu (guidance scale) | 5,0 (1 do 10) | Jak mocno model trzyma się zdjęcia. Niżej jest swobodniej i gładziej, wyżej ściślej, ale powierzchnia może wyjść szorstka. Rusz to, gdy kształt wyraźnie odbiega od zdjęcia. |
-| Rozdzielczość siatki (octree resolution) | 256 (256, 384, 512) | Jak gęsto model próbkuje przestrzeń przy budowie siatki. Wyżej to drobniejsze detale, ale dłużej i więcej VRAM. Przy małym VRAM zostań na 256. |
-| Seed | -1 (losowy) | Liczba startowa losowania. Ten sam seed z tymi samymi ustawieniami daje ten sam model, więc użyj go, gdy chcesz powtórzyć udany wynik i zmienić jedną rzecz. |
-| Maks. trójkątów | 200 000 (0 = bez redukcji) | Ogranicza liczbę trójkątów w pliku. Surowa siatka ma około 650 tys., co daje ciężki plik, który slicer wczytuje wolno. 0 wyłącza redukcję. |
-| Największy wymiar | 0 (bez skalowania) | Skaluje model tak, żeby jego najdłuższy bok miał tyle milimetrów. 0 zostawia rozmiar bez zmian i skalujesz w slicerze. |
+## Stan
 
-Presety: **Szybko** (30 kroków, 256), **Standard** (50, 256), **Dokładnie** (50, 384). Ręczna zmiana wartości przełącza etykietę na „Własne”.
+Sprawdzone: demo i cały interfejs w Chromium w rozmiarze komputera i telefonu, prawdziwe przebiegi przez Claude Code (ze zdjęć, z samego opisu i zmiana w rozmowie), wszystkie formaty plików, testy na Linuksie.
 
-![Kilka zdjęć: cztery sloty wokół schematu z góry](docs/screenshot-multi.png)
-
-## Wskazówki do zdjęć
-
-- Jeden przedmiot w kadrze, dobre równe światło, jednolite tło.
-- W trybie kilku zdjęć rób kadry dokładnie z boku (czysty profil, nie pod kątem 3/4) i z tej samej odległości, żeby skala się zgadzała.
-- Najwięcej daje widok z boku. Sam tył prawie nic nie dodaje.
-
-## FAQ
-
-**Czemu modele są takie gładkie?** Hunyuan3D buduje gładką powierzchnię z objętości (marching cubes), a ta aplikacja prosi tylko o kształt. Drobna faktura, napisy i ostre małe krawędzie to nie jest jego mocna strona. Wydrukuj, a potem przeszlifuj albo pomaluj.
-
-**Ile to trwa?** Na RTX 4070 około 90 do 120 sekund na model przy 50 krokach i rozdzielczości 256, plus 20 do 30 sekund za pierwszym razem, gdy ładuje się model. Inne karty będą się różnić. Silnik demo liczy około 15 sekund.
-
-**Ile VRAM?** Co najmniej 8 GB. Gdy zadaniu zabraknie pamięci, aplikacja podpowie, żeby zmniejszyć rozdzielczość siatki do 256 albo zamknąć inne programy używające GPU.
-
-**Czy moje zdjęcie gdzieś trafia?** Nie. Serwer słucha tylko na 127.0.0.1, a modele liczą się na Twoim komputerze. Strona nie ładuje zewnętrznych skryptów ani fontów.
-
-**Czy wynik da się wydrukować bez poprawek?** Siatka jest zamknięta i leży na stole, więc powinna się pociąć. Grubość ścianek i nawisy sprawdź w slicerze, jak przy każdym modelu.
-
-## Licencje
-
-Kod w tym repozytorium jest na licencji MIT (plik `LICENSE`). Dołączony three.js i fonty IBM Plex mają własne licencje (`frontend/vendor/`).
-
-Wagi modelu Hunyuan3D to osobna sprawa. Są na licencji Tencent Hunyuan Community License, która nie obowiązuje w Unii Europejskiej, Wielkiej Brytanii i Korei Południowej:
-
-> THIS LICENSE AGREEMENT DOES NOT APPLY IN THE EUROPEAN UNION, UNITED KINGDOM AND SOUTH KOREA AND IS EXPRESSLY LIMITED TO THE TERRITORY, AS DEFINED BELOW.
-
-To repozytorium nie rozprowadza wag. Instalator pobiera je z oficjalnych repozytoriów Hugging Face, a za zgodność użycia z licencją, która Cię dotyczy, odpowiadasz Ty. Przeczytaj ją przed instalacją.
-
-## Współtworzenie
-
-Repozytorium jest publiczne, a `main` chroniony: zmiany przychodzą jako pull requesty z forka. Widoczna zmiana wymaga zrzutów ekranu w opisie (przed i po dla rzeczy, które już były), inaczej napisz `No UI change`. Tytuł w formacie Conventional Commits, testy na zielono. Szczegóły w [CONTRIBUTING.md](CONTRIBUTING.md), zasady dla agentów AI w [AGENTS.md](AGENTS.md).
+Jeszcze niesprawdzone: prawdziwy przebieg z kluczem API (testy używają zastępczego serwera), Windows i macOS.
 
 ## Rozwój
 
 ```
 .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python -m pytest
+.venv/bin/python -m pytest -n auto
 ```
 
-Układ katalogów, opis API i lista rzeczy do zrobienia przy prawdziwym silniku są w [README.md](README.md#development).
+```
+backend/
+  app.py          API HTTP i sprawdzanie plików
+  projects.py     projekty na dysku, wersje, kolejka
+  engines/        rozmowa z Claude, prompty, demo
+  sandbox.py      uruchamia skrypt w osobnym procesie; tym procesem jest runner.py
+  kit.py          funkcje modelowania dostępne w skryptach
+  render.py       obrazki dla Claude
+  stress.py       wytrzymałość
+  mesh.py         GLB, 3MF, STL i OBJ
+frontend/         zwykły HTML, CSS i moduły ES, bez budowania
+  vendor/         dołączone three.js, Rapier i font
+```
+
+Skrypty działają w osobnym procesie, bez Twoich zmiennych środowiskowych. Przechodzą tylko dozwolone operacje, z limitem czasu i pamięci. Na Windows brakuje limitu pamięci.
+
+Zmiany idą przez pull requesty, zasady są w [CONTRIBUTING.md](CONTRIBUTING.md) i [AGENTS.md](AGENTS.md).
+
+## Licencja
+
+MIT, patrz [LICENSE](LICENSE). three.js (MIT), Rapier (Apache 2.0) i Schibsted Grotesk (OFL) mają własne licencje w `frontend/vendor/`. Zdjęcia w przykładach są na CC0.
+
+Unflat to niezależny projekt, niezwiązany z Anthropic.

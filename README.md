@@ -1,180 +1,138 @@
 <div align="center">
 
-# Photo2Print
+# Unflat
 
-**Photo in, printable 3D model out. Runs on your own GPU.**
+**Turns a photo into a 3D model you can print.**
 
-A local front end for Tencent's Hunyuan3D. You drop in one photo (or up to four), pick a quality and get a watertight mesh as STL, GLB and OBJ, with a 3D preview on a print bed. Nothing is uploaded anywhere.
+A local web app that lets Claude Opus 5.6 do the modelling. Drop in a photo, a sketch or a sentence, and get a watertight, coloured 3MF with sliders for the sizes. No graphics card needed.
 
-![Status: demo engine](https://img.shields.io/badge/status-demo%20engine-0B1016?style=flat-square)
-![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-0B1016?style=flat-square&logo=python&logoColor=DCEFF8)
-![NVIDIA 8 GB+](https://img.shields.io/badge/GPU-NVIDIA%208%20GB%2B-0B1016?style=flat-square&logo=nvidia&logoColor=DCEFF8)
-[![MIT](https://img.shields.io/badge/license-MIT-0B1016?style=flat-square)](LICENSE)
+![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-14171a?style=flat-square&logo=python&logoColor=white)
+![Engine: Claude Opus 5.6](https://img.shields.io/badge/engine-Claude%20Opus%205.6-d8341a?style=flat-square)
+[![MIT](https://img.shields.io/badge/license-MIT-14171a?style=flat-square)](LICENSE)
 
-[**Run the demo**](#run) &nbsp;·&nbsp; [**Settings**](#settings) &nbsp;·&nbsp; [FAQ](#faq) &nbsp;·&nbsp; [Report an issue](https://github.com/0nskal/photo2print/issues)
+[**Install**](#install) &nbsp;·&nbsp; [**Connect Claude**](#connect-claude) &nbsp;·&nbsp; [What it can do](#what-it-can-do) &nbsp;·&nbsp; [Report an issue](https://github.com/0nskal/photo2print/issues)
 
 **English** · [Polski](README.pl.md)
 
-<img src="docs/screenshot-result.png" alt="A finished model in the preview, with stats and downloads" width="880">
+<img src="docs/app-en.png" alt="A rubber duck made from a photo, with a pin on its head and a request to change that spot" width="880">
 
 </div>
 
-## Status
+This project used to be called Photo2Print and was built around Hunyuan3D, which needs a strong NVIDIA card.
 
-The app, the API, the job queue and the UI are finished and tested with a demo engine that needs no GPU. The real Hunyuan3D engine (`backend/engines/hunyuan.py`) and the installers are not written yet. Until then the app starts in demo mode and says so in the top bar.
+## How it works
 
-## What you get
+1. Claude looks at the photo and writes a short modelling script (Python).
+2. The app runs the script in a sandbox on your computer and gets a solid model.
+3. It renders the model from the same angle as the photo and sends the picture back. Claude compares the two and corrects the script, up to two times in Standard and four in High quality.
 
-- **One photo** (Hunyuan3D-2.1) or **several photos** (Hunyuan3D-2mv: front required, back, left and right optional).
-- Shape only, no texture. The mesh is closed (watertight), so a slicer accepts it without repair.
-- STL (Z-up, sitting on the build plate), GLB and OBJ.
-- Live progress with the overall percentage, the current stage and a time estimate, plus cancel. Jobs queue up, one runs at a time.
-- 3D preview with orbit, front/side/top views and solid/wireframe.
-- Polish and English UI (follows the browser language).
-- Works offline. The server listens on 127.0.0.1 only.
+Because the result is a script, the sizes stay adjustable after the model is done.
 
-![Generating: percentage, stages and the layers rising in the preview](docs/screenshot-progress.png)
+![Two photos and the models made from them](docs/examples.png)
 
-## Requirements
+Both models came out of a single run each, in Standard quality, in 90 and 143 seconds.
 
-Demo mode (no AI, to try the app): Python 3.10 or newer, any OS.
+## What it can do
 
-Real generation (once the engine lands):
+| | |
+|---|---|
+| **Start from** | up to 4 photos, a sketch, a description, or your own STL, 3MF or OBJ |
+| **Change by talking** | click a spot on the model and write what should be different there |
+| **Sizes** | sliders and exact values, rebuilt on your computer in a few seconds without asking Claude |
+| **By hand** | cut or add a cylinder, box or sphere where you click |
+| **Inspect** | measure between two points, look inside with a section, pull the parts apart |
+| **Try it** | physics: drag, push and drop it, with working hinges; how far it tilts before it falls |
+| **Strength** | put a load on a spot and see how much it holds in PLA, PETG or ABS, where it is weakest and how it bends |
+| **Print** | 12 printers with their bed size, pieces laid out on the bed, print and assembly steps, list of screws and other parts |
+| **Files** | 3MF with colours, STL, OBJ and the script itself |
+| **History** | every version is kept, and you can go back and continue from any of them |
 
-- Windows or Linux
-- NVIDIA GPU with at least 8 GB VRAM
-- about 20 GB of free disk space for the models
-- Python 3.10
+![Strength check: a headphone hook under 2 kg, coloured by how hard each spot works](docs/strength.png)
+
+The hook above was made from one sentence in 37 seconds. The interface is in Polish and English.
 
 ## Install
 
-The installer is in preparation. This is the plan, the commands do not exist yet:
-
-```
-git clone https://github.com/0nskal/photo2print
-cd photo2print
-.\install.ps1        # Windows
-./install.sh         # Linux
-```
-
-It will create a virtual environment, install the dependencies and download the models from the official Hugging Face repositories.
-
-To run the demo today:
+You need Python 3.10 or newer. Windows, macOS or Linux.
 
 ```
 git clone https://github.com/0nskal/photo2print
 cd photo2print
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt        # Windows: .venv\Scripts\pip
+.venv/bin/python -m unflat --demo                # Windows: .venv\Scripts\python
 ```
 
-## Run
+The demo opens at http://127.0.0.1:7870/ and replays one recorded run, always the same duck. Sliders, tools, physics, the strength check and downloads all work in it. Only changes by chat need Claude.
+
+## Connect Claude
+
+**With an API key.** Create one in the [Claude Console](https://platform.claude.com/), then:
 
 ```
-python -m photo2print            # opens http://127.0.0.1:7870/
-python -m photo2print --demo     # force the demo engine
-python -m photo2print --no-browser
+export ANTHROPIC_API_KEY=...          # Windows PowerShell: $env:ANTHROPIC_API_KEY="..."
+.venv/bin/python -m unflat
 ```
 
-Environment variables:
+You pay for the tokens you use. The two models above took 27 and 40 thousand input tokens and 8 and 15 thousand output tokens.
 
-| Variable | Meaning |
-|---|---|
-| `P2P_ENGINE` | `hunyuan` (default, falls back to the demo engine with a message in the UI) or `mock` |
-| `P2P_PORT` | port, default 7870 |
-| `P2P_MOCK_SECONDS` | how long a demo job takes at 50 steps, default 15 |
-| `P2P_DATA_DIR` | where finished jobs are kept, default a temp folder (the last 20 are kept) |
+**With Claude Code.** If you have the `claude` command installed and signed in on your own computer, `python -m unflat --engine claude-code` uses it, and the work counts towards your plan's limits. This is meant for your own use on your own machine. The app never picks this way by itself.
 
-### Demo mode
+## Privacy
 
-The demo engine ignores your photo. It builds a small robot figurine from a signed distance field, pacing the stages like the real thing, so you can see the whole flow: upload, queue, progress, 3D preview, downloads, cancel, errors. The seed changes the pose, and the same seed gives the same figurine. The UI marks demo mode in the top bar and in a banner.
+Your photos, descriptions and renders of the model go to Anthropic, because that is where Claude runs. For Opus 5.6 Anthropic keeps this data for 30 days. Everything else stays on your computer: models live in `~/.unflat`, the server listens on 127.0.0.1 only and the page loads nothing from the internet.
+
+## Good to know
+
+- Claude guesses what the photo does not show. Add another angle or write what is on the other side.
+- A photo has no scale. If the model must fit something, give the size of the longest side or the dimension that matters.
+- Smooth, simple and technical shapes come out best. Do not expect a likeness of a face or fine fur.
+- The strength check assumes solid infill and is only an estimate. A test beam came out about 20% below the textbook stress. Test anything that safety depends on for real.
+- There is no STEP export, because the models are meshes.
 
 ## Settings
 
-The same explanations are in the app, next to each control.
+| Variable | Meaning |
+|---|---|
+| `UNFLAT_ENGINE` | `auto` (default: the API if there is a key, else the demo), `api`, `claude-code` or `demo` |
+| `UNFLAT_PORT` | port, 7870 by default |
+| `UNFLAT_DATA_DIR` | where models are kept, `~/.unflat` by default |
+| `UNFLAT_HOSTS` | extra host names the page may be opened under, comma separated, for example behind a private proxy. The app has no login, so never put it on the open internet |
+| `UNFLAT_MODEL` | another Claude model |
 
-| Setting | Default | What it does |
-|---|---|---|
-| Remove background | on | Cuts the background out of the photo so the model does not rebuild the wall behind the object. Turn it off only if your photo already has a transparent background (PNG). |
-| Steps | 50 (10 to 100) | How many times the model refines the shape. Above about 50 it hardly changes anything while the time keeps growing. Below 30 the shape can get mushy. |
-| Photo fidelity (guidance scale) | 5.0 (1 to 10) | How closely the model sticks to your photo. Lower is looser and smoother, higher is stricter but the surface can turn rough. Touch it when the shape clearly drifts from the photo. |
-| Mesh resolution (octree resolution) | 256 (256, 384, 512) | How densely the model samples space when it builds the mesh. Higher gives finer detail, but takes longer and more VRAM. With little VRAM stay at 256. |
-| Seed | -1 (random) | The starting number of the randomness. The same seed with the same settings gives the same model, so use it to repeat a good result and change one thing. |
-| Max triangles | 200 000 (0 = off) | Caps the triangle count in the file. The raw mesh has around 650k, a heavy file that slicers load slowly. 0 turns the reduction off. |
-| Largest dimension | 0 (off) | Scales the model so its longest side is this many millimetres. 0 keeps the size and you scale in the slicer. |
+## Status
 
-Presets: **Fast** (30 steps, 256), **Standard** (50, 256), **Detailed** (50, 384). Changing a value by hand switches the label to "Custom".
+Checked: the demo and the whole interface on desktop and phone sizes in Chromium, real runs through Claude Code (from photos, from a description, and a change by chat), all file formats, the test suite on Linux.
 
-![Several photos: four slots around a top-down sketch](docs/screenshot-multi.png)
-
-## Tips for photos
-
-- One object in the frame, good even light, a plain background.
-- In several-photo mode shoot exactly from the side (a clean profile, not a 3/4 angle) and from the same distance, so the scale matches.
-- The side views help most. The back alone adds almost nothing.
-
-## FAQ
-
-**Why are the models so smooth?** Hunyuan3D produces a smooth surface from a volume (marching cubes), and this app asks for shape only. Fine texture, text and sharp small edges are not what it is good at. Print it, then sand or paint.
-
-**How long does it take?** On an RTX 4070 about 90 to 120 seconds per model at 50 steps and resolution 256, and 20 to 30 seconds extra the first time while the model loads. Other cards differ. The demo engine takes about 15 seconds.
-
-**How much VRAM?** At least 8 GB. If a job runs out of memory the app tells you to lower the mesh resolution to 256 or close other programs that use the GPU.
-
-**Is my photo uploaded?** No. The server listens on 127.0.0.1 only and the models run on your machine. The page loads no external scripts or fonts.
-
-**Can I print the result as is?** The mesh is closed and sits on the build plate, so it should slice. Check wall thickness and overhangs in your slicer like for any model.
-
-## Licenses
-
-The code in this repository is MIT licensed (see `LICENSE`). The bundled three.js and IBM Plex fonts keep their own licenses (`frontend/vendor/`).
-
-The Hunyuan3D model weights are a separate matter. They come under the Tencent Hunyuan Community License, which does not apply in the European Union, the United Kingdom and South Korea:
-
-> THIS LICENSE AGREEMENT DOES NOT APPLY IN THE EUROPEAN UNION, UNITED KINGDOM AND SOUTH KOREA AND IS EXPRESSLY LIMITED TO THE TERRITORY, AS DEFINED BELOW.
-
-This repository does not distribute the weights. The installer downloads them from the official Hugging Face repositories, and you are responsible for using them in line with the license that applies to you. Read it before installing.
-
-## Contributing
-
-The repository is public and `main` is protected: changes come as pull requests from a fork. Visible changes need screenshots in the description (before and after for existing things), otherwise write `No UI change`. Title in Conventional Commits, tests green. Details in [CONTRIBUTING.md](CONTRIBUTING.md), rules for AI agents in [AGENTS.md](AGENTS.md).
+Not checked yet: a real run with an API key (tests cover it with a stand-in server), Windows and macOS.
 
 ## Development
 
 ```
 .venv/bin/pip install -r requirements-dev.txt
-.venv/bin/python -m pytest
+.venv/bin/python -m pytest -n auto
 ```
-
-Layout:
 
 ```
 backend/
-  app.py            FastAPI routes, upload validation
-  jobs.py           one-at-a-time queue, worker thread, events
-  progress.py       overall percentage and smoothed ETA from stage weights
-  mesh.py           decimation, scaling, orientation, STL/GLB/OBJ export
-  engines/
-    base.py         engine interface (read this first)
-    mock.py         demo engine
-    hunyuan.py      the real engine, to be implemented (see its docstring)
-frontend/           plain HTML, CSS and ES modules, no build step
-  vendor/           three.js and fonts, vendored for offline use
-tests/              API contract, validation, SSE, units
+  app.py          HTTP API and checking of uploads
+  projects.py     designs on disk, versions, the queue
+  engines/        the conversation with Claude, prompts, the demo
+  sandbox.py      starts the script in a separate process; runner.py is that process
+  kit.py          modelling functions the scripts may use
+  render.py       pictures for Claude
+  stress.py       strength check
+  mesh.py         GLB, 3MF, STL and OBJ
+frontend/         plain HTML, CSS and ES modules, no build step
+  vendor/         three.js, Rapier and the font, bundled
 ```
 
-### API
+Scripts run in a separate process without your environment variables. Only a list of allowed operations gets through, with limits on time and memory. On Windows the memory limit is missing.
 
-| Route | |
-|---|---|
-| `GET /api/health` | `{engine, ready, gpu, models, version, requested, fallback_reason, ...}` |
-| `POST /api/jobs` | multipart: `front` (required), `back`, `left`, `right`, `settings` (JSON) returns `{job_id}`. Errors are `4xx` with `{detail: {code, message, field}}`. |
-| `GET /api/jobs/{id}/events` | server-sent events: `{stage, progress, stage_progress, eta_s, message}`, ending in `done` (with `stats` and `files`) or `error` |
-| `GET /api/jobs/{id}/files/{name}` | `model.stl`, `model.glb`, `model.obj` (add `?download=1` for an attachment) |
-| `POST /api/jobs/{id}/cancel` | |
+Changes come as pull requests, see [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md).
 
-Stages: `queued`, `background`, `loading_model`, `diffusion`, `decoding`, `postprocess`, `done`, `error`.
+## License
 
-### Writing the real engine
+MIT, see [LICENSE](LICENSE). three.js (MIT), Rapier (Apache 2.0) and Schibsted Grotesk (OFL) keep their own licenses in `frontend/vendor/`. The example photos are CC0.
 
-An engine only reports its stage and the progress inside that stage. The overall percentage, the stage weights and the ETA are computed in `backend/progress.py`, and decimation, scaling and export in `backend/mesh.py`. The checklist for `backend/engines/hunyuan.py` (models, hooks for diffusion and volume decoding, error handling) is in the docstring of that file.
+Unflat is an independent project and is not affiliated with Anthropic.

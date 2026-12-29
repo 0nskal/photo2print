@@ -1,50 +1,58 @@
-"""Engine selection.
+"""Engine selection, from ``UNFLAT_ENGINE`` or ``--engine``.
 
-``P2P_ENGINE=mock``     always the mock.
-``P2P_ENGINE=hunyuan``  (default) Hunyuan3D; falls back to the mock with a
-                        reason the UI shows when it is not installed.
+``auto`` (default)  the Claude API when credentials are there, else the demo
+``api``             the Claude API
+``claude-code``     the Claude Code command line tool on this computer
+``demo``            ready-made example, no Claude
 """
 
 from __future__ import annotations
 
 import logging
 import os
+import shutil
 from dataclasses import dataclass
 
 from .base import Engine
-from .mock import MockEngine
+from .claude import ClaudeEngine
+from .demo import DemoEngine
 
-log = logging.getLogger("photo2print")
+log = logging.getLogger("unflat")
+NAMES = ("auto", "api", "claude-code", "demo")
 
 
 @dataclass
 class EngineChoice:
     engine: Engine
     requested: str
-    fallback_reason: str | None = None
+    problem: str | None = None  # why the demo runs instead: "no_key" | "no_claude_code" | "unknown"
+
+
+def _has_api_credentials() -> bool:
+    """The SDK also reads sign-ins made with ``ant auth login``."""
+    import anthropic
+
+    try:
+        client = anthropic.Anthropic()
+    except anthropic.AnthropicError:
+        return False
+    return bool(client.api_key or client.auth_token or getattr(client, "credentials", None))
 
 
 def load_engine() -> EngineChoice:
-    requested = os.environ.get("P2P_ENGINE", "hunyuan").strip().lower()
-    if requested == "mock":
-        return EngineChoice(MockEngine(), requested)
-    if requested != "hunyuan":
-        log.warning("Unknown P2P_ENGINE=%r, using mock", requested)
-        return EngineChoice(MockEngine(), requested, f"Unknown engine '{requested}'.")
-
-    from . import hunyuan
-
-    ok, reason = hunyuan.probe()
-    if not ok:
-        log.warning("%s Running the demo engine instead.", reason)
-        return EngineChoice(MockEngine(), requested, reason)
-    try:
-        return EngineChoice(hunyuan.HunyuanEngine(), requested)
-    except NotImplementedError:
-        reason = "The Hunyuan3D engine is not implemented in this version yet."
-        log.warning("%s Running the demo engine instead.", reason)
-        return EngineChoice(MockEngine(), requested, reason)
-    except Exception as exc:  # broken install: keep the app usable
-        reason = f"Hunyuan3D failed to start: {exc}"
-        log.exception("Hunyuan engine failed to start")
-        return EngineChoice(MockEngine(), requested, reason)
+    wanted = os.environ.get("UNFLAT_ENGINE", "auto").strip().lower()
+    problem = None
+    if wanted == "demo":
+        return EngineChoice(DemoEngine(), wanted)
+    if wanted == "claude-code":
+        if shutil.which("claude"):
+            return EngineChoice(ClaudeEngine("claude-code"), wanted)
+        problem = "no_claude_code"
+    elif wanted in ("auto", "api"):
+        if _has_api_credentials():
+            return EngineChoice(ClaudeEngine("api"), wanted)
+        problem = "no_key"
+    else:
+        problem = "unknown"
+    log.warning("Engine %r is not available (%s), running the demo.", wanted, problem)
+    return EngineChoice(DemoEngine(), wanted, problem)

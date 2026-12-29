@@ -1,0 +1,27 @@
+{
+  "en": [
+    "This is a one-piece rubber duck, 70 mm tall, with a round head, open coral beak, black eyes, raised wings and an upturned tail. I guessed the far side by mirroring the visible one.",
+    "I made the tail broader and blunter, and filled out the rear and the base so the duck sits wider, as in the photo. The beak is chunkier with a shallower notch, and the wings sit slightly further forward."
+  ],
+  "pl": [
+    "To gumowa kaczka w jednym kawałku, wysoka na 70 mm: okrągła głowa, otwarty koralowy dziób, czarne oczy, uniesione skrzydła i zadarty ogon. Stronę, której nie widać, zrobiłem symetrycznie.",
+    "Poszerzyłem i stępiłem ogon oraz wypełniłem tył i spód, żeby kaczka siedziała szerzej, tak jak na zdjęciu. Dziób jest masywniejszy i płycej rozcięty, a skrzydła przesunięte lekko do przodu."
+  ],
+  "words": {
+    "pl": {
+      "Rubber duck": "Gumowa kaczka",
+      "Overall height": "Wysokość całości",
+      "Head size (at 70 mm height)": "Głowa (przy wysokości 70 mm)",
+      "Beak length (at 70 mm height)": "Długość dzioba (przy wysokości 70 mm)",
+      "Wing relief (at 70 mm height)": "Wypukłość skrzydeł (przy wysokości 70 mm)",
+      "Eye height (at 70 mm height)": "Wysokość oka (przy wysokości 70 mm)",
+      "\"Body\"": "\"Korpus\"",
+      "\"Beak\"": "\"Dziób\"",
+      "\"Eyes\"": "\"Oczy\"",
+      "Stand the duck upright on its flat base and add a brim of about 4 mm for a firm hold.": "Postaw kaczkę na płaskim spodzie i dodaj rondo (brim) około 4 mm, żeby dobrze trzymała się stołu.",
+      "Turn on supports for the underside of the beak. The slicer may also add a few under the back of the head and tail.": "Włącz podpory pod dziobem. Slicer może dodać kilka także pod tyłem głowy i ogonem.",
+      "Print in PLA with 0.12 to 0.16 mm layers, 3 walls and 10 to 15 percent infill.": "Drukuj z PLA, warstwa 0,12–0,16 mm, 3 ściany, wypełnienie 10–15%.",
+      "Use yellow, coral and black filament on a multi-colour printer, or print it all in yellow and paint the beak and eyes.": "Na drukarce wielokolorowej użyj żółtego, koralowego i czarnego filamentu. Na zwykłej wydrukuj całość na żółto i pomaluj dziób oraz oczy."
+    }
+  }
+}
