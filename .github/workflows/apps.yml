@@ -1,0 +1,84 @@
+# Builds the apps for Windows and Mac and tries their installers. On main it
+# publishes a release whenever the version in backend/__init__.py is new;
+# installed copies then update themselves, and the website points at the latest one.
+name: Apps
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  VPK: 1.2.161 # same as velopack in requirements-desktop.txt
+  DOTNET_ROLL_FORWARD: Major # vpk was built for an older .NET than the Mac machines have
+
+jobs:
+  installer:
+    name: installer (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows, os: windows-latest }
+          - { name: mac-arm64, os: macos-15 }
+          - { name: mac-intel, os: macos-15-intel }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-desktop.txt
+      - run: |
+          dotnet tool install -g vpk --version $VPK
+          echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
+      - name: Build
+        run: python packaging/build.py "$(python -c 'import backend; print(backend.__version__)')" out
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Install, make a model, update
+        run: python packaging/smoke.py out/*Setup.* feed 99.0.0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: window-${{ matrix.name }}
+          path: window.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.name }}
+          path: out
+          retention-days: 3
+
+  release:
+    name: release
+    needs: installer
+    if: github.event_name == 'push'
+    timeout-minutes: 25
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        run: |
+          v=$(python3 -c 'import backend; print(backend.__version__)')
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          gh release view "v$v" > /dev/null 2>&1 && echo "fresh=false" >> "$GITHUB_OUTPUT" || echo "fresh=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        if: steps.version.outputs.fresh == 'true'
+        with:
+          pattern: release-*
+          path: out
+      - if: steps.version.outputs.fresh == 'true'
+        run: python3 packaging/publish.py out "${{ steps.version.outputs.version }}" "$GITHUB_SHA"

@@ -32,10 +32,30 @@ if (phone) {
     });
   });
 } else {
-  fetch("https://api.github.com/repos/0nskal/unflat/releases/latest").then((r) => (r.ok ? r.json() : null)).then((r) => {
-    const file = r?.assets.find((a) => a.name.endsWith("Setup.exe"));
-    if (file) $$("[data-meta]").forEach((p) => { p.textContent = p.dataset.meta.replace("{version}", r.tag_name.replace(/^v/, "")).replace("{size}", Math.round(file.size / 1048576)); });
-  }).catch(() => {});
+  const agent = navigator.userAgentData, mac = /mac/i.test(agent?.platform || navigator.platform);
+  const link = (os) => $(`[data-os=${os}]`).href;
+  let mine = mac ? "mac_arm" : "win", release;
+  const offer = () => {
+    $$("[data-get]").forEach((a) => {
+      a.href = link(mine);
+      if (mac && a.dataset.mac) a.querySelector("span").textContent = a.dataset.mac;
+    });
+    $$("[data-os]").forEach((a) => { a.hidden = a.dataset.os === mine; });
+    const file = release?.assets.find((a) => link(mine).endsWith(`/${a.name}`));
+    if (file) $$("[data-meta]:not(.said)").forEach((p) => { p.textContent = p.dataset.meta.replace("{version}", release.tag_name.replace(/^v/, "")).replace("{size}", Math.round(file.size / 1048576)); });
+  };
+  if (mac) {
+    root.classList.add("mac");
+    // Safari does not tell Intel from Apple Silicon, Chrome does
+    agent?.getHighEntropyValues?.(["architecture"]).then((v) => { if (v.architecture === "x86") { mine = "mac_intel"; offer(); } }).catch(() => {});
+  }
+  offer();
+  // the system will object to an unsigned app, so say right away what to do about it
+  $$("[data-get], [data-os]").forEach((a) => a.addEventListener("click", () => {
+    const os = a.dataset.os || mine;
+    $$("[data-meta]").forEach((p) => { p.textContent = os === "win" ? p.dataset.win : p.dataset.mac; p.classList.add("said"); });
+  }));
+  fetch("https://api.github.com/repos/0nskal/unflat/releases/latest").then((r) => (r.ok ? r.json() : null)).then((r) => { release = r; offer(); }).catch(() => {});
 }
 
 // ---------- timing ----------

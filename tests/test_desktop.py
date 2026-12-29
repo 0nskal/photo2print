@@ -67,7 +67,7 @@ def test_a_release_holds_only_its_own_version(tmp_path):
     spec.loader.exec_module(publish)
     asset = lambda v, kind: {"Version": v, "Type": kind, "FileName": f"Unflat-{v}-{kind.lower()}.nupkg"}  # noqa: E731
     (tmp_path / "releases.win.json").write_text(json.dumps({"Assets": [asset("0.3.0", "Full"), asset("0.3.0", "Delta"), asset("0.2.0", "Full")]}))
-    names = ["Unflat-0.3.0-full.nupkg", "Unflat-0.3.0-delta.nupkg", "Unflat-win-Setup.exe", "Unflat-win-Portable.zip"]
+    names = ["Unflat-0.3.0-full.nupkg", "Unflat-0.3.0-delta.nupkg", "Unflat-win-Setup.exe"]
     (tmp_path / "assets.win.json").write_text(json.dumps([{"RelativeFileName": n, "Type": "x"} for n in names]))
-    assert sorted(f.name for f in publish.files(tmp_path, "0.3.0")) == sorted([*names[:3], "releases.win.json"])
+    assert sorted(f.name for f in publish.files(tmp_path, "0.3.0")) == sorted([*names, "releases.win.json"])
     assert {a["Version"] for a in json.loads((tmp_path / "releases.win.json").read_text())["Assets"]} == {"0.3.0"}

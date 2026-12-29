@@ -1,6 +1,6 @@
-"""The Windows app: the same local server, shown in its own window.
+"""The app for Windows and Mac: the same local server, shown in its own window.
 
-``Unflat.exe --sandbox ...`` is how the app starts itself again to run a
+``Unflat --sandbox ...`` is how the app starts itself again to run a
 generated script in a separate process, see ``backend/sandbox.py``.
 """
 

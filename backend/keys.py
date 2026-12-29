@@ -19,11 +19,16 @@ class NoVault(Exception):
     """This system has no password store."""
 
 
+_known: list[str | None] = []  # asked once per run, because a Mac may ask the user each time
+
+
 def stored() -> str | None:
-    try:
-        return keyring.get_password(SERVICE, USER)
-    except (KeyringError, RuntimeError):
-        return None
+    if not _known:
+        try:
+            _known.append(keyring.get_password(SERVICE, USER))
+        except (KeyringError, RuntimeError):
+            _known.append(None)
+    return _known[0]
 
 
 def save(key: str) -> None:
@@ -31,6 +36,7 @@ def save(key: str) -> None:
         keyring.set_password(SERVICE, USER, key)
     except (KeyringError, RuntimeError) as exc:
         raise NoVault() from exc
+    _known[:] = [key]
 
 
 def forget() -> None:
@@ -38,3 +44,4 @@ def forget() -> None:
         keyring.delete_password(SERVICE, USER)
     except (KeyringError, RuntimeError):
         pass
+    _known[:] = [None]

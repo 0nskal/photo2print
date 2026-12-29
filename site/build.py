@@ -15,7 +15,8 @@ HERE = Path(__file__).resolve().parent
 VENDOR = HERE.parent / "frontend" / "vendor"
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else HERE.parent / "dist" / "site")
 WINDOWS = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 3.600 9 2.600v6.900H2zM10 2.450 18 1.300v8.200h-8zM2 10.500h7v6.900l-7-1zM10 10.500h8v8.200l-8-1.150z"/></svg>'
-SETUP = "https://github.com/0nskal/unflat/releases/latest/download/Unflat-win-Setup.exe"
+LATEST = "https://github.com/0nskal/unflat/releases/latest/download/"
+FILES = {"win": LATEST + "Unflat-win-Setup.exe", "mac_arm": LATEST + "Unflat-mac-arm64-Setup.pkg", "mac_intel": LATEST + "Unflat-mac-intel-Setup.pkg"}
 
 
 def page(lang: str, texts: dict, version: str) -> str:
@@ -23,9 +24,12 @@ def page(lang: str, texts: dict, version: str) -> str:
     t = {k: v[0 if pl else 1] for k, v in texts.items()}
     t = {k: re.sub(r"(?<=[\s>(])([aiouwzAIOUWZ]) ", "\\1\u00a0", v) for k, v in t.items()}  # no single letters at line ends
     root = "../" if pl else "./"  # an import map takes no bare paths
-    data = " ".join(f'data-{k}="{t[k]}"' for k in ("send", "copied"))
-    button = f'<a class="get" href="{SETUP}" data-get data-send="{t["send_short"]}" data-copied="{t["copied"]}">{WINDOWS}<span>{t["download_short"]}</span></a>'
-    big = f'<div class="get-box"><a class="get get--big" href="{SETUP}" data-get {data}>{WINDOWS}<span>{t["download"]}</span></a><p class="get-meta" data-meta="{t["meta"]}">{t["free"]}</p></div>'
+    # the page offers Windows, main.js turns that into what the visitor has
+    button = f'<a class="get" href="{FILES["win"]}" data-get data-send="{t["send_short"]}" data-copied="{t["copied"]}">{WINDOWS}<span>{t["download_short"]}</span></a>'
+    big = f'<a class="get get--big" href="{FILES["win"]}" data-get data-mac="{t["download_mac"]}" data-send="{t["send"]}" data-copied="{t["copied"]}">{WINDOWS}<span>{t["download"]}</span></a>'
+    meta = f'<p class="get-meta" data-meta="{t["meta"]}" data-win="{t["after_win"]}" data-mac="{t["after_mac"]}" aria-live="polite">{t["free"]}</p>'
+    links = " ".join(f'<a href="{url}" data-os="{os}">{"Windows" if os == "win" else t[os]}</a>' for os, url in FILES.items())
+    big = f'<div class="get-box">{big}{meta}<p class="get-other"><span>{t["other"]}</span> {links}</p></div>'
     # a Polish browser gets the Polish page, unless the visitor has picked a language
     redirect = "" if pl else "<script>try { const l = localStorage.lang; if (l ? l === 'pl' : /^pl/i.test(navigator.language)) location.replace('pl/' + location.hash) } catch {}</script>"
     fill = {
