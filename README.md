@@ -4,13 +4,13 @@
 
 **Turns a photo into a 3D model you can print.**
 
-A local web app that lets Claude Opus 5.6 do the modelling. Drop in a photo, a sketch or a sentence, and get a watertight, coloured 3MF with sliders for the sizes. No graphics card needed.
+An app for Windows, macOS and Linux that lets Claude Opus 5.6 do the modelling. Drop in a photo, a sketch or a sentence, and get a watertight, coloured 3MF with sliders for the sizes. No graphics card needed.
 
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-14171a?style=flat-square&logo=python&logoColor=white)
 ![Engine: Claude Opus 5.6](https://img.shields.io/badge/engine-Claude%20Opus%205.6-d8341a?style=flat-square)
 [![MIT](https://img.shields.io/badge/license-MIT-14171a?style=flat-square)](LICENSE)
 
-[**Install**](#install) &nbsp;·&nbsp; [**Connect Claude**](#connect-claude) &nbsp;·&nbsp; [What it can do](#what-it-can-do) &nbsp;·&nbsp; [Report an issue](https://github.com/0nskal/photo2print/issues)
+[**Download for Windows**](https://github.com/0nskal/unflat/releases/latest/download/Unflat-win-Setup.exe) &nbsp;·&nbsp; [Website](https://unflat.pages.dev/) &nbsp;·&nbsp; [**Install**](#install) &nbsp;·&nbsp; [**Connect Claude**](#connect-claude) &nbsp;·&nbsp; [What it can do](#what-it-can-do) &nbsp;·&nbsp; [Report an issue](https://github.com/0nskal/unflat/issues)
 
 **English** · [Polski](README.pl.md)
 
@@ -53,21 +53,25 @@ The hook above was made from one sentence in 37 seconds. The interface is in Pol
 
 ## Install
 
-You need Python 3.10 or newer. Windows, macOS or Linux.
+**Windows.** Download [Unflat-win-Setup.exe](https://github.com/0nskal/unflat/releases/latest/download/Unflat-win-Setup.exe) and run it. It needs no administrator rights and no Python. The app has no paid signature, so Windows may warn you: click "More info", then "Run anyway".
+
+The app updates itself. It looks for a new version on GitHub every few hours, downloads it in the background and puts it in when you close the window.
+
+**From the code**, on Windows, macOS or Linux. You need Python 3.10 or newer, and you update with `git pull`.
 
 ```
-git clone https://github.com/0nskal/photo2print
-cd photo2print
+git clone https://github.com/0nskal/unflat
+cd unflat
 python -m venv .venv
 .venv/bin/pip install -r requirements.txt        # Windows: .venv\Scripts\pip
 .venv/bin/python -m unflat --demo                # Windows: .venv\Scripts\python
 ```
 
-The demo opens at http://127.0.0.1:7870/ and replays one recorded run, always the same duck. Sliders, tools, physics, the strength check and downloads all work in it. Only changes by chat need Claude.
+Run this way, the demo opens in your browser at http://127.0.0.1:7870/ and replays one recorded run, always the same duck. Sliders, tools, physics, the strength check and downloads all work in it. Only changes by chat need Claude.
 
 ## Connect Claude
 
-**With an API key.** Create one in the [Claude Console](https://platform.claude.com/), then:
+**With an API key.** Create one in the [Claude Console](https://platform.claude.com/), then click "Connect Claude" in the app and paste the key. It is kept in your system's password store (Credential Manager on Windows) and is only used for requests to Anthropic. You can also pass it as a variable:
 
 ```
 export ANTHROPIC_API_KEY=...          # Windows PowerShell: $env:ANTHROPIC_API_KEY="..."
@@ -80,7 +84,7 @@ You pay for the tokens you use. The two models above took 27 and 40 thousand inp
 
 ## Privacy
 
-Your photos, descriptions and renders of the model go to Anthropic, because that is where Claude runs. For Opus 5.6 Anthropic keeps this data for 30 days. Everything else stays on your computer: models live in `~/.unflat`, the server listens on 127.0.0.1 only and the page loads nothing from the internet.
+Your photos, descriptions and renders of the model go to Anthropic, because that is where Claude runs. For Opus 5.6 Anthropic keeps this data for 30 days. Everything else stays on your computer: models live in `~/.unflat`, the server listens on 127.0.0.1 only and the page loads nothing from the internet. The Windows app also asks GitHub for new versions; no photos or descriptions are part of that.
 
 ## Good to know
 
@@ -102,9 +106,9 @@ Your photos, descriptions and renders of the model go to Anthropic, because that
 
 ## Status
 
-Checked: the demo and the whole interface on desktop and phone sizes in Chromium, real runs through Claude Code (from photos, from a description, and a change by chat), all file formats, the test suite on Linux.
+Checked: the demo and the whole interface on desktop and phone sizes in Chromium, real runs through Claude Code (from photos, from a description, and a change by chat), all file formats, the test suite on Linux. On Windows, every change goes through an automatic test that installs the app, builds the demo model and updates to a newer version.
 
-Not checked yet: a real run with an API key (tests cover it with a stand-in server), Windows and macOS.
+Not checked yet: a real run with an API key (tests cover it with a stand-in server), a long session on a home Windows computer, and macOS.
 
 ## Development
 
@@ -125,6 +129,9 @@ backend/
   mesh.py         GLB, 3MF, STL and OBJ
 frontend/         plain HTML, CSS and ES modules, no build step
   vendor/         three.js, Rapier and the font, bundled
+unflat/           starts the app; desktop.py is the Windows window
+packaging/        the installer and its test
+site/             unflat.pages.dev, built with python site/build.py
 ```
 
 Scripts run in a separate process without your environment variables. Only a list of allowed operations gets through, with limits on time and memory. On Windows the memory limit is missing.

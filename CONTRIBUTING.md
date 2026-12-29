@@ -5,8 +5,8 @@ Unflat is a small hobby project. Fixes, better prompts and modelling functions, 
 ## Setup
 
 ```bash
-git clone https://github.com/<you>/photo2print.git
-cd photo2print
+git clone https://github.com/<you>/unflat.git
+cd unflat
 python -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt     # Windows: .venv\Scripts\pip
 .venv/bin/python -m pytest
@@ -55,8 +55,8 @@ Unflat to mały projekt hobbystyczny. Poprawki, lepsze prompty i funkcje modelow
 ## Przygotowanie
 
 ```bash
-git clone https://github.com/<ty>/photo2print.git
-cd photo2print
+git clone https://github.com/<ty>/unflat.git
+cd unflat
 python -m venv .venv
 .venv/bin/pip install -r requirements-dev.txt     # Windows: .venv\Scripts\pip
 .venv/bin/python -m pytest

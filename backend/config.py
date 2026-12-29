@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND_DIR = ROOT / "frontend"
 
+REPO = "https://github.com/0nskal/unflat"
 HOST = "127.0.0.1"
 PORT = int(os.environ.get("UNFLAT_PORT", "7870"))
 # extra host names the page may be opened under, e.g. behind a private proxy

@@ -11,9 +11,33 @@ import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
 
+import keyring
+from keyring.backend import KeyringBackend
+
 from backend import config, sandbox
 from backend.app import create_app
 from backend.engines import ClaudeEngine, EngineChoice
+
+class Vault(KeyringBackend):
+    """A password store that forgets everything, so that tests never touch the real one."""
+
+    priority = 1
+
+    def __init__(self):
+        super().__init__()
+        self.kept = {}
+
+    def get_password(self, service, username):
+        return self.kept.get((service, username))
+
+    def set_password(self, service, username, password):
+        self.kept[service, username] = password
+
+    def delete_password(self, service, username):
+        self.kept.pop((service, username), None)
+
+
+keyring.set_keyring(Vault())
 
 BRACKET = """
 title("Bracket")

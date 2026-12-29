@@ -43,7 +43,9 @@
     <label class="version"><span class="sr" data-i18n="top.version"></span><select id="version"></select><svg class="i"><use href="#i-chev"/></svg></label>
   </div>
   <span class="grow"></span>
+  <button type="button" id="update" class="btn small" hidden></button>
   <span id="engine" class="engine" hidden></span>
+  <button type="button" id="connect" class="btn small" hidden></button>
   <div class="lang" role="group" data-i18n-attr="aria-label:top.lang">
     <button type="button" data-lang="pl">PL</button><button type="button" data-lang="en">EN</button>
   </div>
@@ -126,5 +128,19 @@
     <div class="pane" id="pane" role="tabpanel"></div>
   </section>
 </main>
+
+<dialog id="key-box" aria-labelledby="key-h">
+  <form id="key-form">
+    <h2 id="key-h" data-i18n="key.title"></h2>
+    <ol class="steps">
+      <li><span><span data-i18n="key.s1"></span> <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a></span></li>
+      <li><span data-i18n="key.s2"></span></li>
+    </ol>
+    <label class="field"><span data-i18n="key.label"></span><input id="key" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
+    <p class="hint" data-i18n="key.hint"></p>
+    <p class="error" id="key-error" role="alert" hidden></p>
+    <div class="row"><button type="submit" class="btn primary" id="key-save" data-i18n="key.save"></button><button type="button" class="btn" id="key-close" data-i18n="key.close"></button><button type="button" class="btn" id="key-forget" data-i18n="key.forget"></button></div>
+  </form>
+</dialog>
 </body>
 </html>

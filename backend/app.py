@@ -8,6 +8,7 @@ import json
 import logging
 import math
 import re
+import threading
 from contextlib import asynccontextmanager
 from pathlib import Path
 from urllib.parse import quote, urlsplit
@@ -18,9 +19,10 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from . import __version__, config, mesh, stress
+from . import __version__, config, keys, mesh, stress
 from .engines import EngineChoice, load_engine
-from .engines.base import CHECKS, Settings
+from .engines.base import CHECKS, EngineError, Settings
+from .engines.claude import try_key
 from .projects import Order, Project, ProjectError, Projects
 from .sandbox import Build
 
@@ -130,9 +132,9 @@ def shape_line(data: dict, count: int, lang: str) -> tuple[str, str]:
 
 # -- app ------------------------------------------------------------------------------------
 
-def create_app(choice: EngineChoice | None = None) -> FastAPI:
-    choice = choice or load_engine()
-    projects = Projects(choice)
+def create_app(choice: EngineChoice | None = None, updates=None, restart=None, show=None) -> FastAPI:
+    """``updates``, ``restart`` and ``show`` come from the installed app, see unflat/desktop.py."""
+    projects = Projects(choice or load_engine())
 
     @asynccontextmanager
     async def lifespan(_app):
@@ -163,9 +165,44 @@ def create_app(choice: EngineChoice | None = None) -> FastAPI:
     @app.get("/api/state")
     def state():
         return {
-            "version": __version__, "engine": choice.engine.name, "problem": choice.problem,
+            "version": __version__, "engine": projects.choice.engine.name, "problem": projects.choice.problem,
+            "own_key": bool(keys.stored()), "update": updates.ready if updates else None,
             "max_photos": config.MAX_PHOTOS, "max_upload_mb": config.MAX_UPLOAD_MB, "projects": projects.cards(),
         }  # fmt: skip
+
+    @app.post("/api/key")
+    def connect(data: dict = Body(...)):
+        key = text_of(data.get("key"), "key", 300)
+        if not key:
+            raise bad("nothing_given", "Paste the key first.")
+        try:
+            try_key(key)
+            keys.save(key)
+        except EngineError as exc:
+            raise bad(exc.code, exc.message) from None
+        except keys.NoVault:
+            raise bad("no_vault", "This system has no password store. Set ANTHROPIC_API_KEY instead.") from None
+        projects.choice = load_engine()
+        return state()
+
+    @app.delete("/api/key")
+    def disconnect():
+        keys.forget()
+        projects.choice = load_engine()
+        return state()
+
+    @app.post("/api/update")
+    def update():
+        if not (restart and updates and updates.ready):
+            raise bad("no_file", "No update is waiting.", 404)
+        threading.Timer(0.3, restart).start()  # let the answer out first
+        return {"ok": True}
+
+    @app.post("/api/show")
+    def bring_forward():
+        if show:
+            show()
+        return {"ok": True}
 
     @app.post("/api/projects")
     async def create(photos: list[UploadFile] = File([]), model: UploadFile | None = File(None), settings: str = Form("{}")):
