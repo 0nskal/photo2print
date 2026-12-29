@@ -161,6 +161,7 @@ def test_page_and_translations():
     used = set()
     for f in [*front.glob("js/*.js"), front / "index.html"]:
         text = f.read_text("utf-8")
+        text = re.sub(r"<a [^>]*>", "", text)  # a link the user may click is fine
         assert not re.search(r"""(?:src|href|from|import)\s*[=(]?\s*["']https?://""", text), f"{f} loads something from the internet"
         used |= set(re.findall(r'\bt\("([a-z0-9.\-]+)"', text)) | set(re.findall(r'data-i18n="([^"]+)"', text))
     assert used <= pl.keys(), used - pl.keys()

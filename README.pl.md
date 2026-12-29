@@ -4,13 +4,13 @@
 
 **Ze zdjęcia robi model 3D, który możesz wydrukować.**
 
-Lokalna aplikacja w przeglądarce, w której modeluje Claude Opus 5.6. Wrzucasz zdjęcie, szkic albo zdanie i dostajesz szczelny, kolorowy plik 3MF z suwakami do wymiarów. Karta graficzna nie jest potrzebna.
+Aplikacja na Windows, macOS i Linuksa, w której modeluje Claude Opus 5.6. Wrzucasz zdjęcie, szkic albo zdanie i dostajesz szczelny, kolorowy plik 3MF z suwakami do wymiarów. Karta graficzna nie jest potrzebna.
 
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-14171a?style=flat-square&logo=python&logoColor=white)
 ![Silnik: Claude Opus 5.6](https://img.shields.io/badge/silnik-Claude%20Opus%205.6-d8341a?style=flat-square)
 [![MIT](https://img.shields.io/badge/licencja-MIT-14171a?style=flat-square)](LICENSE)
 
-[**Instalacja**](#instalacja) &nbsp;·&nbsp; [**Podłącz Claude**](#podłącz-claude) &nbsp;·&nbsp; [Co potrafi](#co-potrafi) &nbsp;·&nbsp; [Zgłoś błąd](https://github.com/0nskal/unflat/issues)
+[**Pobierz na Windows**](https://github.com/0nskal/unflat/releases/latest/download/Unflat-win-Setup.exe) &nbsp;·&nbsp; [Strona](https://unflat.pages.dev/pl/) &nbsp;·&nbsp; [**Instalacja**](#instalacja) &nbsp;·&nbsp; [**Podłącz Claude**](#podłącz-claude) &nbsp;·&nbsp; [Co potrafi](#co-potrafi) &nbsp;·&nbsp; [Zgłoś błąd](https://github.com/0nskal/unflat/issues)
 
 [English](README.md) · **Polski**
 
@@ -53,7 +53,11 @@ Ten wieszak powstał z jednego zdania w 37 sekund. Interfejs jest po polsku i an
 
 ## Instalacja
 
-Potrzebujesz Pythona 3.10 lub nowszego. Windows, macOS albo Linux.
+**Windows.** Pobierz [Unflat-win-Setup.exe](https://github.com/0nskal/unflat/releases/latest/download/Unflat-win-Setup.exe) i uruchom. Nie potrzebujesz uprawnień administratora ani Pythona. Aplikacja nie ma płatnego podpisu, więc Windows może ostrzec: kliknij „Więcej informacji”, a potem „Uruchom mimo to”.
+
+Aplikacja aktualizuje się sama. Co kilka godzin sprawdza na GitHubie, czy jest nowa wersja, pobiera ją w tle i podmienia, gdy zamkniesz okno.
+
+**Z kodu**, na Windows, macOS albo Linuksie. Potrzebujesz Pythona 3.10 lub nowszego, a aktualizujesz przez `git pull`.
 
 ```
 git clone https://github.com/0nskal/unflat
@@ -63,11 +67,11 @@ python -m venv .venv
 .venv/bin/python -m unflat --demo                # Windows: .venv\Scripts\python
 ```
 
-Demo otwiera się pod http://127.0.0.1:7870/ i odtwarza jeden nagrany przebieg, zawsze tę samą kaczkę. Suwaki, narzędzia, fizyka, wytrzymałość i pobieranie działają w nim normalnie. Tylko zmiany w rozmowie wymagają Claude.
+Tak uruchomione demo otwiera się w przeglądarce pod http://127.0.0.1:7870/ i odtwarza jeden nagrany przebieg, zawsze tę samą kaczkę. Suwaki, narzędzia, fizyka, wytrzymałość i pobieranie działają w nim normalnie. Tylko zmiany w rozmowie wymagają Claude.
 
 ## Podłącz Claude
 
-**Kluczem API.** Utwórz go w [Claude Console](https://platform.claude.com/), a potem:
+**Kluczem API.** Utwórz go w [Claude Console](https://platform.claude.com/), a potem kliknij w aplikacji „Podłącz Claude” i wklej klucz. Leży w systemowym magazynie haseł (na Windows to Menedżer poświadczeń) i służy tylko do zapytań wysyłanych do Anthropic. Możesz go też podać jako zmienną:
 
 ```
 export ANTHROPIC_API_KEY=...          # Windows PowerShell: $env:ANTHROPIC_API_KEY="..."
@@ -80,7 +84,7 @@ Płacisz za zużyte tokeny. Dwa modele powyżej zużyły 27 i 40 tysięcy token�
 
 ## Prywatność
 
-Zdjęcia, opisy i podglądy modelu trafiają do Anthropic, bo tam działa Claude. Przy Opusie 5.6 Anthropic trzyma te dane przez 30 dni. Reszta zostaje na Twoim komputerze: modele leżą w `~/.unflat`, serwer słucha tylko na 127.0.0.1, a strona niczego nie ładuje z internetu.
+Zdjęcia, opisy i podglądy modelu trafiają do Anthropic, bo tam działa Claude. Przy Opusie 5.6 Anthropic trzyma te dane przez 30 dni. Reszta zostaje na Twoim komputerze: modele leżą w `~/.unflat`, serwer słucha tylko na 127.0.0.1, a strona niczego nie ładuje z internetu. Aplikacja na Windows pyta jeszcze GitHuba o nowe wersje, bez zdjęć i opisów.
 
 ## Warto wiedzieć
 
@@ -102,9 +106,9 @@ Zdjęcia, opisy i podglądy modelu trafiają do Anthropic, bo tam działa Claude
 
 ## Stan
 
-Sprawdzone: demo i cały interfejs w Chromium w rozmiarze komputera i telefonu, prawdziwe przebiegi przez Claude Code (ze zdjęć, z samego opisu i zmiana w rozmowie), wszystkie formaty plików, testy na Linuksie.
+Sprawdzone: demo i cały interfejs w Chromium w rozmiarze komputera i telefonu, prawdziwe przebiegi przez Claude Code (ze zdjęć, z samego opisu i zmiana w rozmowie), wszystkie formaty plików, testy na Linuksie. Na Windows każda zmiana przechodzi automatyczny test, który instaluje aplikację, robi model z demo i aktualizuje ją do nowszej wersji.
 
-Jeszcze niesprawdzone: prawdziwy przebieg z kluczem API (testy używają zastępczego serwera), Windows i macOS.
+Jeszcze niesprawdzone: prawdziwy przebieg z kluczem API (testy używają zastępczego serwera), dłuższa praca na domowym komputerze z Windows i macOS.
 
 ## Rozwój
 
@@ -125,6 +129,9 @@ backend/
   mesh.py         GLB, 3MF, STL i OBJ
 frontend/         zwykły HTML, CSS i moduły ES, bez budowania
   vendor/         dołączone three.js, Rapier i font
+unflat/           uruchamia aplikację; desktop.py to okno na Windows
+packaging/        instalator i jego test
+site/             unflat.pages.dev, buduje ją python site/build.py
 ```
 
 Skrypty działają w osobnym procesie, bez Twoich zmiennych środowiskowych. Przechodzą tylko dozwolone operacje, z limitem czasu i pamięci. Na Windows brakuje limitu pamięci.

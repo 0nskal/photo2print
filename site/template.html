@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<meta name="theme-color" content="#f3f5f6">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:image" content="https://unflat.pages.dev/img/share.jpg">
+<meta property="og:url" content="https://unflat.pages.dev/{{path}}">
+<link rel="canonical" href="https://unflat.pages.dev/{{path}}">
+<link rel="alternate" hreflang="en" href="https://unflat.pages.dev/">
+<link rel="alternate" hreflang="pl" href="https://unflat.pages.dev/pl/">
+<link rel="icon" href="{{root}}favicon.svg" type="image/svg+xml">
+<link rel="preload" href="{{root}}fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{root}}style.css?{{v}}">
+<script>document.documentElement.classList.add("js")</script>
+{{redirect}}
+<script type="importmap">{ "imports": { "three": "{{root}}vendor/three/build/three.module.min.js", "three/addons/": "{{root}}vendor/three/examples/jsm/" } }</script>
+<script type="module" src="{{root}}main.js?{{v}}" onerror="document.documentElement.classList.remove('js')"></script>
+</head>
+<body>
+<a class="skip" href="#runs">{{skip}}</a>
+<header class="nav">
+  <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#d8341a" d="M3 21l13 7 13-7-13-6z"/><path fill="#14171a" d="M8 9l8-5 8 5v9l-8 5-8-5z"/></svg>unflat</a>
+  <nav class="lang" aria-label="{{language}}"><a href="{{to_pl}}" data-to="pl" hreflang="pl" lang="pl" {{cur_pl}}>PL</a><a href="{{to_en}}" data-to="en" hreflang="en" lang="en" {{cur_en}}>EN</a></nav>
+  {{get}}
+  <i class="nav__bar" aria-hidden="true"></i>
+</header>
+<main>
+<section class="film" id="top" aria-labelledby="h1">
+  <div class="stage">
+    <img class="poster" src="{{root}}img/duck.webp" width="1044" height="1152" alt="{{photo_alt}}">
+    <canvas aria-hidden="true"></canvas>
+    <div class="intro">
+      <h1 id="h1">{{h1}}</h1>
+      <p class="lead">{{lead}}</p>
+      {{get_big}}
+      <p class="hint"><i aria-hidden="true"></i>{{hint}}</p>
+    </div>
+    <ol class="caps">
+      <li><h2>{{c1}}</h2><p>{{c1p}}</p></li>
+      <li><h2>{{c2}}</h2><p>{{c2p}}</p></li>
+      <li><h2>{{c3}}</h2><p>{{c3p}}</p></li>
+      <li><h2>{{c4}}</h2><p class="say" data-type>{{c4say}}</p><p>{{c4p}}</p></li>
+      <li><h2>{{c5}}</h2><div class="slide" aria-hidden="true"><span>{{c5label}}</span><b data-size>70 mm</b><i><u></u></i></div><p>{{c5p}}</p></li>
+      <li><h2>{{c6}}</h2><p class="say" data-type>{{c6say}}</p><p>{{c6p}}</p></li>
+      <li><h2>{{c7}}</h2><p class="kg" data-kg data-word="{{c7kg}}">58 kg</p><p>{{c7p}}</p></li>
+      <li><h2>{{c8}}</h2><p>{{c8p}}</p></li>
+    </ol>
+    <span class="tag tag--size" aria-hidden="true"></span>
+    <span class="tag tag--pin" aria-hidden="true">1</span>
+    <div class="finale" id="get">
+      <h2>{{end}}</h2>
+      <p class="lead">{{endp}}</p>
+      {{get_big}}
+      <p class="small">{{endsmall}}</p>
+    </div>
+  </div>
+</section>
+
+<section class="runs" id="runs" aria-labelledby="runs-h">
+  <h2 id="runs-h">{{runs}}</h2>
+  <p class="lead">{{runsp}}</p>
+  <div class="run"><img src="{{root}}img/duck-photo.webp" width="700" height="700" alt="{{r1a}}" loading="lazy"><img src="{{root}}img/duck-model.webp" width="700" height="700" alt="{{r1b}}" loading="lazy"><div><h3>{{r1}}</h3><p>{{r1p}}</p></div></div>
+  <div class="run"><img src="{{root}}img/can-photo.webp" width="700" height="700" alt="{{r2a}}" loading="lazy"><img src="{{root}}img/can-model.webp" width="700" height="700" alt="{{r2b}}" loading="lazy"><div><h3>{{r2}}</h3><p>{{r2p}}</p></div></div>
+  <div class="run"><p class="run__say">{{c6say}}</p><img src="{{root}}img/hook-model.webp" width="700" height="700" alt="{{r3b}}" loading="lazy"><div><h3>{{r3}}</h3><p>{{r3p}}</p></div></div>
+</section>
+
+<section class="look" aria-labelledby="look-h">
+  <h2 id="look-h">{{look}}</h2>
+  <img src="{{root}}img/{{app}}.webp" width="1440" height="900" alt="{{app_alt}}" loading="lazy">
+</section>
+
+<section class="faq" aria-labelledby="faq-h">
+  <h2 id="faq-h">{{faq}}</h2>
+  <dl>
+    <div><dt>{{q1}}</dt><dd>{{a1}}</dd></div>
+    <div><dt>{{q2}}</dt><dd>{{a2}}</dd></div>
+    <div><dt>{{q3}}</dt><dd>{{a3}}</dd></div>
+    <div><dt>{{q4}}</dt><dd>{{a4}}</dd></div>
+    <div><dt>{{q5}}</dt><dd>{{a5}}</dd></div>
+    <div><dt>{{q6}}</dt><dd>{{a6}}</dd></div>
+  </dl>
+</section>
+</main>
+<footer class="foot">
+  <p class="foot__word">unflat</p>
+  {{get_big}}
+  <p class="foot__legal"><a href="https://github.com/0nskal/unflat">{{code}}</a><a href="https://github.com/0nskal/unflat/issues">{{issue}}</a></p>
+  <p>{{legal}}</p>
+</footer>
+<div class="dock"><p><b>Unflat</b><span data-dock>{{free}}</span></p>{{get}}</div>
+</body>
+</html>
