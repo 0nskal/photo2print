@@ -66,8 +66,8 @@ textarea { resize: none; display: block; }
 .top { display: flex; align-items: center; gap: 14px; padding: 0 16px; border-bottom: 1px solid var(--line); background: var(--panel); position: relative; z-index: 3; }
 .logo { display: flex; align-items: center; gap: 8px; font-size: 21px; font-weight: 750; letter-spacing: -.035em; }
 .logo svg { width: 30px; height: 30px; overflow: visible; }
-.logo-flat { fill: var(--red); }
-.logo-solid { fill: var(--ink); transform-origin: 16px 21px; transition: transform 420ms var(--out); }
+.logo-flat { fill: var(--ink); }
+.logo-solid { transform-origin: 16px 21px; transition: transform 420ms var(--out); }
 @media (hover: hover) { .logo:hover .logo-solid { transform: translateY(-3px); } }
 .top-work { display: flex; align-items: center; gap: 8px; min-width: 0; }
 body[data-screen=start] .top-work { display: none; }

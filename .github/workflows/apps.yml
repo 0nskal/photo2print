@@ -13,6 +13,7 @@ permissions:
 
 env:
   VPK: 1.2.161 # same as velopack in requirements-desktop.txt
+  DOTNET_ROLL_FORWARD: Major # vpk was built for an older .NET than the Mac machines have
 
 jobs:
   installer:
