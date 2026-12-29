@@ -29,8 +29,10 @@ a { color: inherit; text-underline-offset: 4px; }
 .get--big svg { width: 23px; height: 23px; }
 .get:active { transform: scale(.97); }
 @media (hover: hover) { .get:hover { background: #b82a13; } }
-.get-meta { margin-top: 11px; font-size: 16px; }
-.phone .get svg { display: none; }
+.get-meta { margin-top: 11px; max-width: 44ch; font-size: 16px; }
+.get-other { display: flex; flex-wrap: wrap; gap: 0 14px; font-size: 16px; }
+.get-other > * { padding: 7px 0; }
+.get-other [hidden], .phone .get-other, .phone .get svg, .mac .get svg { display: none; }
 
 /* ---------- top bar ---------- */
 .nav { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; align-items: center; gap: 16px; height: var(--nav); padding: 0 var(--pad); background: var(--paper); }
@@ -108,7 +110,7 @@ a { color: inherit; text-underline-offset: 4px; }
   .get--big { min-height: 56px; padding: 0 22px; font-size: 18px; border-radius: 13px; }
   .hint { margin-top: 14px; font-size: 16px; }
   .tag--size { display: none; } /* the card says it already */
-  .intro .get-meta, .finale .get-meta { display: none; }
+  :is(.intro, .finale) :is(.get-meta:not(.said), .get-other) { display: none; }
   .finale .small { margin-top: 14px; }
   .poster { right: auto; left: 50%; top: auto; bottom: 5svh; height: 34svh; translate: -50% 0; border-width: 8px; }
   .caps > li { top: calc(var(--nav) + 18px); bottom: auto; left: 14px; right: 14px; width: auto; max-width: 560px; padding: 18px 20px; }
