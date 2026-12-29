@@ -42,7 +42,8 @@ def test_photo_to_files(made):
     assert c.get("/api/state").json()["projects"][0]["title"] == "Bracket"
 
 
-def test_events_end_when_the_work_is_done(start):
+def test_events_end_when_the_work_is_done(start, monkeypatch):
+    monkeypatch.setenv("UNFLAT_DEMO_SECONDS", "1")  # the stream looks every 0.15 s, shorter stages can slip by
     c = start(DemoEngine())
     pid = create(c, lang="pl").json()["id"]
     with c.stream("GET", f"/api/projects/{pid}/events") as r:
