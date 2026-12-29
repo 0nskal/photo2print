@@ -57,7 +57,7 @@ Ten wieszak powstał z jednego zdania w 37 sekund. Interfejs jest po polsku i an
 
 **Mac.** Potrzebujesz macOS 14 lub nowszego. Pobierz plik na [Apple Silicon (M1 i nowsze)](https://github.com/0nskal/unflat/releases/latest/download/Unflat-mac-arm64-Setup.pkg) albo na [Intela](https://github.com/0nskal/unflat/releases/latest/download/Unflat-mac-intel-Setup.pkg) i otwórz go. Mac zablokuje pierwszą próbę, bo aplikacja nie jest zgłoszona w Apple: wejdź w Ustawienia systemowe, Prywatność i ochrona, przewiń w dół i kliknij „Otwórz mimo to”. Aplikacja trafi do folderu Aplikacje w Twoim katalogu domowym.
 
-Obie aplikacje aktualizują się same. Unflat co kilka godzin sprawdza na GitHubie, czy jest nowa wersja, pobiera ją w tle i podmienia, gdy zamkniesz okno. Po aktualizacji Mac może jeszcze raz zapytać, czy Unflat może odczytać klucz API.
+Obie aplikacje aktualizują się same. Unflat co kilka godzin sprawdza na GitHubie, czy jest nowa wersja, pobiera ją w tle i podmienia, gdy zamkniesz okno.
 
 **Z kodu**, na Windows, macOS albo Linuksie. Potrzebujesz Pythona 3.10 lub nowszego, a aktualizujesz przez `git pull`.
 

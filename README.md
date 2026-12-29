@@ -57,7 +57,7 @@ The hook above was made from one sentence in 37 seconds. The interface is in Pol
 
 **Mac.** You need macOS 14 or newer. Download the file for [Apple Silicon (M1 or newer)](https://github.com/0nskal/unflat/releases/latest/download/Unflat-mac-arm64-Setup.pkg) or for [Intel](https://github.com/0nskal/unflat/releases/latest/download/Unflat-mac-intel-Setup.pkg) and open it. Your Mac blocks the first try, because the app is not registered with Apple: go to System Settings, Privacy & Security, scroll down and click "Open Anyway". The app then goes to the Applications folder in your home folder.
 
-Both apps update themselves. Unflat looks for a new version on GitHub every few hours, downloads it in the background and puts it in when you close the window. After an update a Mac may ask once more whether Unflat can read your API key.
+Both apps update themselves. Unflat looks for a new version on GitHub every few hours, downloads it in the background and puts it in when you close the window.
 
 **From the code**, on Windows, macOS or Linux. You need Python 3.10 or newer, and you update with `git pull`.
 

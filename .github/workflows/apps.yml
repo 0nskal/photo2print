@@ -13,7 +13,6 @@ permissions:
 
 env:
   VPK: 1.2.161 # same as velopack in requirements-desktop.txt
-  DOTNET_ROLL_FORWARD: Major # vpk was built for an older .NET than the Mac machines have
 
 jobs:
   installer:
@@ -23,7 +22,7 @@ jobs:
       matrix:
         include:
           - { name: windows, os: windows-latest }
-          - { name: mac-arm64, os: macos-15 }
+          - { name: mac-arm64, os: macos-26 }
           - { name: mac-intel, os: macos-15-intel }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -38,6 +37,9 @@ jobs:
           cache: pip
           cache-dependency-path: requirements*.txt
       - run: pip install -r requirements-desktop.txt
+      - uses: actions/setup-dotnet@v4 # vpk does not find the one that Mac machines come with
+        with:
+          dotnet-version: 10.0.x
       - run: |
           dotnet tool install -g vpk --version $VPK
           echo "$HOME/.dotnet/tools" >> "$GITHUB_PATH"
